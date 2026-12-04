@@ -176,36 +176,61 @@
          ================================================================= -->
     <section id="hud-fight" class="hud-layer hidden">
       <div class="hud-top">
-        <!-- P1 체력바 -->
-        <div class="hud-side p1">
-          <div class="hud-meta">
-            <span id="hud-p1-name" class="fighter-name">아영</span>
-            <span id="hud-p1-rage" class="rage-badge hidden">RAGE READY! [Space/R]</span>
-            <div id="hud-p1-rounds" class="round-pips"></div>
+        <!-- P1 초상화 + 체력바 -->
+        <div class="hud-player-unit p1">
+          <div class="portrait-hex p1">
+            <img id="hud-p1-portrait" src="./assets/characters/ayeong_street_portrait.png" alt="P1 Portrait" />
           </div>
-          <div class="hp-track">
-            <div id="hud-p1-hp-delay" class="hp-delay"></div>
-            <div id="hud-p1-hp" class="hp-fill p1"></div>
+          <div class="hud-side p1">
+            <div class="hp-track">
+              <div id="hud-p1-hp-delay" class="hp-delay"></div>
+              <div id="hud-p1-hp" class="hp-fill p1"></div>
+            </div>
+            <div class="hud-meta">
+              <span class="p-tag p1">1P</span>
+              <span id="hud-p1-name" class="fighter-name">A-YEONG</span>
+              <span id="hud-p1-rage" class="rage-badge hidden">RAGE READY! [Space/R]</span>
+              <div id="hud-p1-rounds" class="round-pips"></div>
+            </div>
           </div>
         </div>
 
-        <!-- 중앙 타이머 & 일시정지 버튼 -->
+        <!-- 중앙 ROUND + 타이머 + 일시정지 버튼 -->
         <div class="hud-center">
+          <div id="hud-round-label" class="hud-round-label">ROUND 1</div>
           <div id="hud-timer" class="hud-timer">60</div>
           <button id="btn-hud-pause" class="btn-pause" type="button" title="일시정지 / 설정 (ESC)">⚙</button>
         </div>
 
-        <!-- P2 체력바 -->
-        <div class="hud-side p2">
-          <div class="hud-meta">
-            <div id="hud-p2-rounds" class="round-pips"></div>
-            <span id="hud-p2-rage" class="rage-badge hidden">RAGE!</span>
-            <span id="hud-p2-name" class="fighter-name">태민 (CPU)</span>
+        <!-- P2 체력바 + 초상화 -->
+        <div class="hud-player-unit p2">
+          <div class="hud-side p2">
+            <div class="hp-track reverse">
+              <div id="hud-p2-hp-delay" class="hp-delay"></div>
+              <div id="hud-p2-hp" class="hp-fill p2"></div>
+            </div>
+            <div class="hud-meta">
+              <div id="hud-p2-rounds" class="round-pips"></div>
+              <span id="hud-p2-rage" class="rage-badge hidden">RAGE!</span>
+              <span id="hud-p2-name" class="fighter-name">TAE-MIN (CPU)</span>
+              <span class="p-tag p2">2P</span>
+            </div>
           </div>
-          <div class="hp-track reverse">
-            <div id="hud-p2-hp-delay" class="hp-delay"></div>
-            <div id="hud-p2-hp" class="hp-fill p2"></div>
+          <div class="portrait-hex p2">
+            <img id="hud-p2-portrait" src="./assets/characters/taemin_street_portrait.png" alt="P2 Portrait" />
           </div>
+        </div>
+      </div>
+
+      <!-- 하단 아케이드 ULTIMATE / BURST 레이지 게이지 -->
+      <div class="hud-bottom-gauges">
+        <div id="hud-p1-gauge-wrap" class="fury-gauge left">
+          <span class="fury-label">ULTIMATE</span>
+          <div class="fury-bar-track"><div id="hud-p1-fury-fill" class="fury-bar-fill p1"></div></div>
+        </div>
+        <div id="hud-p2-gauge-wrap" class="fury-gauge right">
+          <div class="fury-bar-track reverse"><div id="hud-p2-fury-fill" class="fury-bar-fill p2"></div></div>
+          <span class="fury-label">BURST</span>
         </div>
       </div>
 

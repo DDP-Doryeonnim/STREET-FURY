@@ -262,6 +262,8 @@
         vsP2Label: document.getElementById('vs-p2-label'),
         vsStageLabel: document.getElementById('vs-stage-label'),
         // 인게임 HUD
+        p1Portrait: document.getElementById('hud-p1-portrait'),
+        p2Portrait: document.getElementById('hud-p2-portrait'),
         p1NameHud: document.getElementById('hud-p1-name'),
         p2NameHud: document.getElementById('hud-p2-name'),
         p1HpFill: document.getElementById('hud-p1-hp'),
@@ -272,10 +274,15 @@
         p2Rounds: document.getElementById('hud-p2-rounds'),
         p1RageBadge: document.getElementById('hud-p1-rage'),
         p2RageBadge: document.getElementById('hud-p2-rage'),
+        roundLabel: document.getElementById('hud-round-label'),
         timerEl: document.getElementById('hud-timer'),
         roundBanner: document.getElementById('round-banner'),
         p1ComboBox: document.getElementById('hud-p1-combo'),
         p2ComboBox: document.getElementById('hud-p2-combo'),
+        p1GaugeWrap: document.getElementById('hud-p1-gauge-wrap'),
+        p2GaugeWrap: document.getElementById('hud-p2-gauge-wrap'),
+        p1FuryFill: document.getElementById('hud-p1-fury-fill'),
+        p2FuryFill: document.getElementById('hud-p2-fury-fill'),
         // 트레이닝 패널
         trainingPanel: document.getElementById('training-panel'),
         trainingInputLog: document.getElementById('training-input-log'),
@@ -677,8 +684,16 @@
       this.showHitboxes = false;
       this.particles.clear();
 
-      this.dom.p1NameHud.textContent = `${this.fighters[0].data.name}`;
-      this.dom.p2NameHud.textContent = `${this.fighters[1].data.name} ${this.mode === 'training' ? '(DUMMY)' : '(CPU)'}`;
+      this.dom.p1NameHud.textContent = `${this.fighters[0].data.enName} (${this.fighters[0].data.name})`;
+      this.dom.p2NameHud.textContent = `${this.fighters[1].data.enName} ${this.mode === 'training' ? '(DUMMY)' : '(CPU)'}`;
+      if (this.dom.p1Portrait) {
+        this.dom.p1Portrait.src = this.assets.getPortraitUrl(this.fighters[0].charId, this.fighters[0].costumeId);
+        this.dom.p1Portrait.style.filter = SF.getColorFilter(this.fighters[0].charId, this.fighters[0].costumeId, this.fighters[0].colorIndex);
+      }
+      if (this.dom.p2Portrait) {
+        this.dom.p2Portrait.src = this.assets.getPortraitUrl(this.fighters[1].charId, this.fighters[1].costumeId);
+        this.dom.p2Portrait.style.filter = SF.getColorFilter(this.fighters[1].charId, this.fighters[1].costumeId, this.fighters[1].colorIndex);
+      }
       this.dom.trainingPanel.classList.toggle('hidden', this.mode !== 'training');
       this._syncTrainingButtons();
 
@@ -1115,6 +1130,24 @@
       this.dom.p2HpDelay.style.width = `${(f2.displayHp / f2.maxHp) * 100}%`;
 
       this.dom.timerEl.textContent = this.mode === 'training' ? '∞' : String(this.roundTimerSec).padStart(2, '0');
+      if (this.dom.roundLabel) {
+        this.dom.roundLabel.textContent = this.mode === 'training' ? 'TRAINING' : `ROUND ${this.roundNumber}`;
+      }
+
+      // 하단 ULTIMATE / BURST 레이지 게이지 (체력 소모에 따라 충전, 25% 이하 100% 점화)
+      const calcFuryPct = (f) => {
+        if (f.rageUsed) return 0;
+        const missingRatio = (f.maxHp - f.hp) / (f.maxHp * (1 - SF.CONFIG.RAGE_THRESHOLD));
+        return Math.max(0, Math.min(100, Math.round(missingRatio * 100)));
+      };
+      if (this.dom.p1FuryFill) {
+        this.dom.p1FuryFill.style.width = `${calcFuryPct(f1)}%`;
+        if (this.dom.p1GaugeWrap) this.dom.p1GaugeWrap.classList.toggle('is-max', f1.isRageReady());
+      }
+      if (this.dom.p2FuryFill) {
+        this.dom.p2FuryFill.style.width = `${calcFuryPct(f2)}%`;
+        if (this.dom.p2GaugeWrap) this.dom.p2GaugeWrap.classList.toggle('is-max', f2.isRageReady());
+      }
 
       // 라운드 승점 마커
       const renderRounds = (el, won) => {
@@ -1170,10 +1203,10 @@
       // 타이틀 / 선택 화면 배경 캔버스 연출
       if (this.screen === 'title' || this.screen === 'select') {
         this.renderer.renderStage(ctx, this.stageId, this.timeSec, null);
-        // 타이틀 배경에 아영 vs 태민 실루엣 구도
+        // 타이틀 배경에 아영 vs 태민 고화질 일러스트 대결 구도
         if (this.screen === 'title') {
-          this.renderer.renderPreviewCharacter(ctx, 350, SF.CONFIG.GROUND_Y, 1.38, 1, 'ayeong', 'street', 0, this.timeSec, 'high_kick');
-          this.renderer.renderPreviewCharacter(ctx, 930, SF.CONFIG.GROUND_Y, 1.38, -1, 'taemin', 'street', 0, this.timeSec, 'deathfist');
+          this.renderer.renderPreviewCharacter(ctx, 325, SF.CONFIG.GROUND_Y + 8, 1.24, 1, 'ayeong', 'street', 0, this.timeSec, 'high_kick');
+          this.renderer.renderPreviewCharacter(ctx, 955, SF.CONFIG.GROUND_Y + 8, 1.24, -1, 'taemin', 'street', 0, this.timeSec, 'deathfist');
         }
         if (this.screen === 'select') {
           this._renderSelectPreviews();
@@ -1258,11 +1291,11 @@
         c.clearRect(0, 0, canvas.width, canvas.height);
         const pal = SF.getPalette(sel.charId, sel.costumeId, sel.colorIndex);
         const bg = c.createRadialGradient(canvas.width / 2, canvas.height * 0.55, 10, canvas.width / 2, canvas.height * 0.55, 130);
-        bg.addColorStop(0, pal.glow + '44');
+        bg.addColorStop(0, pal.glow + '55');
         bg.addColorStop(1, 'rgba(0,0,0,0)');
         c.fillStyle = bg;
         c.fillRect(0, 0, canvas.width, canvas.height);
-        this.renderer.renderPreviewCharacter(c, canvas.width / 2, canvas.height - 20, 1.15, facing, sel.charId, sel.costumeId, sel.colorIndex, this.timeSec, 'idle');
+        this.renderer.renderPreviewCharacter(c, canvas.width / 2, canvas.height - 6, 0.72, facing, sel.charId, sel.costumeId, sel.colorIndex, this.timeSec, 'idle');
       };
       drawPreview(this.dom.p1PreviewCanvas, this.selection.p1, 1);
       drawPreview(this.dom.p2PreviewCanvas, this.selection.p2, -1);
@@ -1282,8 +1315,8 @@
       c.fillStyle = pal2.primary + '55';
       c.beginPath(); c.moveTo(canvas.width * 0.56, 0); c.lineTo(canvas.width, 0); c.lineTo(canvas.width, canvas.height); c.lineTo(canvas.width * 0.46, canvas.height); c.closePath(); c.fill();
 
-      this.renderer.renderPreviewCharacter(c, canvas.width * 0.26, canvas.height - 34, 1.85, 1, this.selection.p1.charId, this.selection.p1.costumeId, this.selection.p1.colorIndex, this.timeSec, 'uppercut');
-      this.renderer.renderPreviewCharacter(c, canvas.width * 0.74, canvas.height - 34, 1.85, -1, this.selection.p2.charId, this.selection.p2.costumeId, this.selection.p2.colorIndex, this.timeSec, 'power_hook');
+      this.renderer.renderPreviewCharacter(c, canvas.width * 0.27, canvas.height - 32, 1.52, 1, this.selection.p1.charId, this.selection.p1.costumeId, this.selection.p1.colorIndex, this.timeSec, 'straight');
+      this.renderer.renderPreviewCharacter(c, canvas.width * 0.73, canvas.height - 32, 1.52, -1, this.selection.p2.charId, this.selection.p2.costumeId, this.selection.p2.colorIndex, this.timeSec, 'deathfist');
     }
 
     _renderResultPreview() {
@@ -1292,7 +1325,7 @@
       const c = canvas.getContext('2d');
       c.clearRect(0, 0, canvas.width, canvas.height);
       const winner = this.roundsWon[0] >= this.roundsWon[1] ? this.fighters[0] : this.fighters[1];
-      this.renderer.renderPreviewCharacter(c, canvas.width / 2, canvas.height - 16, 1.35, 1, winner.charId, winner.costumeId, winner.colorIndex, this.timeSec, 'victory');
+      this.renderer.renderPreviewCharacter(c, canvas.width / 2, canvas.height - 6, 0.78, 1, winner.charId, winner.costumeId, winner.colorIndex, this.timeSec, 'victory');
     }
   }
 

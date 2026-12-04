@@ -501,6 +501,29 @@
     return costPal[idx];
   }
 
+  /** 스프라이트 컬러 스왑용 코드 기반 필터 (추가 이미지 용량 0MB) */
+  function getColorFilter(charId, costumeId, colorIndex) {
+    const idx = ((colorIndex || 0) % 4 + 4) % 4;
+    if (idx === 0) return 'none';
+    const map = {
+      ayeong: {
+        street: ['none', 'saturate(0.35) brightness(1.22) contrast(1.08)', 'hue-rotate(215deg) saturate(1.28)', 'hue-rotate(282deg) saturate(1.25)'],
+        dobok:  ['none', 'brightness(0.76) contrast(1.24) saturate(1.15)', 'hue-rotate(155deg) saturate(1.25)', 'hue-rotate(338deg) saturate(1.35) brightness(0.95)'],
+        suit:   ['none', 'hue-rotate(345deg) saturate(1.35) brightness(1.04)', 'hue-rotate(148deg) saturate(1.25)', 'brightness(1.24) saturate(0.45) contrast(1.05)'],
+        cyber:  ['none', 'hue-rotate(162deg) saturate(1.3)', 'hue-rotate(42deg) saturate(1.35) brightness(1.06)', 'hue-rotate(278deg) saturate(1.28)']
+      },
+      taemin: {
+        street: ['none', 'saturate(0.42) brightness(1.15) contrast(1.06)', 'hue-rotate(112deg) saturate(1.18)', 'hue-rotate(155deg) saturate(1.35) contrast(1.08)'],
+        dobok:  ['none', 'brightness(0.78) contrast(1.22) saturate(1.12)', 'hue-rotate(24deg) saturate(1.28) brightness(0.96)', 'hue-rotate(192deg) saturate(1.18) brightness(0.95)'],
+        suit:   ['none', 'hue-rotate(148deg) saturate(1.3)', 'hue-rotate(212deg) saturate(1.22)', 'brightness(1.26) saturate(0.42) contrast(1.06)'],
+        cyber:  ['none', 'hue-rotate(175deg) saturate(1.35) brightness(1.05)', 'hue-rotate(312deg) saturate(1.3)', 'hue-rotate(72deg) saturate(1.28)']
+      }
+    };
+    const charMap = map[charId] || map.ayeong;
+    const costMap = charMap[costumeId] || charMap.street;
+    return costMap[idx] || 'none';
+  }
+
   /** localStorage 설정 로드 / 저장 */
   function loadSettings() {
     const base = Object.assign({}, CONFIG.DEFAULT_SETTINGS);
@@ -535,6 +558,7 @@
   SF.AI_DIFFICULTIES = AI_DIFFICULTIES;
   SF.CHARACTERS = CHARACTERS;
   SF.getPalette = getPalette;
+  SF.getColorFilter = getColorFilter;
   SF.loadSettings = loadSettings;
   SF.saveSettings = saveSettings;
 })(window);

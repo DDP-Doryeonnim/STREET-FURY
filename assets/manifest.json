@@ -1,6 +1,28 @@
 {
-  "characters": {},
+  "characters": {
+    "ayeong_street": "./assets/characters/ayeong_street.png",
+    "ayeong_dobok": "./assets/characters/ayeong_dobok.png",
+    "ayeong_suit": "./assets/characters/ayeong_suit.png",
+    "ayeong_cyber": "./assets/characters/ayeong_cyber.png",
+    "taemin_street": "./assets/characters/taemin_street.png",
+    "taemin_dobok": "./assets/characters/taemin_dobok.png",
+    "taemin_suit": "./assets/characters/taemin_suit.png",
+    "taemin_cyber": "./assets/characters/taemin_cyber.png"
+  },
+  "portraits": {
+    "ayeong_street": "./assets/characters/ayeong_street_portrait.png",
+    "ayeong_dobok": "./assets/characters/ayeong_dobok_portrait.png",
+    "ayeong_suit": "./assets/characters/ayeong_suit_portrait.png",
+    "ayeong_cyber": "./assets/characters/ayeong_cyber_portrait.png",
+    "taemin_street": "./assets/characters/taemin_street_portrait.png",
+    "taemin_dobok": "./assets/characters/taemin_dobok_portrait.png",
+    "taemin_suit": "./assets/characters/taemin_suit_portrait.png",
+    "taemin_cyber": "./assets/characters/taemin_cyber_portrait.png"
+  },
   "cutins": {},
-  "stages": {},
+  "stages": {
+    "neon_street": "./assets/stages/neon_street.jpg",
+    "dojo": "./assets/stages/dojo.jpg"
+  },
   "audio": {}
 }

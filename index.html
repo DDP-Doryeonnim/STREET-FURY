@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>STREET FURY · 2.5D 아케이드 대전 격투</title>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <!-- 16:9 논리 해상도 메인 캔버스 -->
+    <canvas id="game-canvas" width="1280" height="720"></canvas>
+
+    <!-- =================================================================
+         1. 타이틀 화면 (STREET FURY)
+         ================================================================= -->
+    <section id="screen-title" class="overlay-screen">
+      <div class="title-scrim"></div>
+      <div class="title-content">
+        <div class="title-eyebrow">2.5D ARCADE FIGHTING ENGINE</div>
+        <h1 class="game-logo">STREET <span>FURY</span></h1>
+        <p class="title-sub">화염의 아영 vs 뇌전의 태민 · 상·중·하단 심리전 &amp; 공중 바운드 액션</p>
+
+        <div class="streak-banner">
+          <span>최고 연승 기록</span>
+          <strong id="title-best-streak">0</strong>
+          <span>연승</span>
+        </div>
+
+        <div class="title-menu">
+          <button id="btn-mode-arcade" class="btn-primary btn-lg" type="button">아케이드 모드 (CPU 대전)</button>
+          <button id="btn-mode-training" class="btn-secondary btn-lg" type="button">트레이닝 모드 (콤보 · 히트박스)</button>
+          <button id="btn-open-settings" class="btn-ghost" type="button">환경 설정 (사운드 · 투명도)</button>
+        </div>
+
+        <div id="device-badge" class="device-badge">입력 장치 감지 중...</div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         2. 캐릭터 · 의상 · 컬러 · 스테이지 · 난이도 선택 화면
+         ================================================================= -->
+    <section id="screen-select" class="overlay-screen hidden">
+      <div class="select-panel">
+        <header class="select-header">
+          <button id="btn-select-back" class="btn-ghost btn-sm" type="button">◀ 타이틀</button>
+          <h2 id="select-mode-label">ARCADE MODE · 대전 설정</h2>
+          <button id="btn-start-match" class="btn-primary btn-sm" type="button">대전 시작 ▶</button>
+        </header>
+
+        <div class="select-body">
+          <!-- P1 선택 영역 -->
+          <div class="fighter-col p1-col">
+            <div class="col-tag p1-tag">PLAYER 1</div>
+            <div class="preview-wrap">
+              <canvas id="p1-preview-canvas" width="220" height="230"></canvas>
+            </div>
+            <div class="char-title-block">
+              <strong id="p1-select-name">아영 (A-YEONG)</strong>
+              <small id="p1-select-meta">스피드 · 연속 킥 · 화염 러시형</small>
+            </div>
+
+            <div class="opt-group">
+              <span class="opt-label">캐릭터</span>
+              <div class="chip-row">
+                <button type="button" class="chip-btn active" data-p1-char="ayeong">아영 (화염)</button>
+                <button type="button" class="chip-btn" data-p1-char="taemin">태민 (전격)</button>
+              </div>
+            </div>
+
+            <div class="opt-group">
+              <span class="opt-label">의상 (4종)</span>
+              <div class="chip-row four">
+                <button type="button" class="chip-btn active" data-p1-costume="street">스트리트</button>
+                <button type="button" class="chip-btn" data-p1-costume="dobok">도복</button>
+                <button type="button" class="chip-btn" data-p1-costume="suit">수트</button>
+                <button type="button" class="chip-btn" data-p1-costume="cyber">사이버</button>
+              </div>
+            </div>
+
+            <div class="opt-group">
+              <span class="opt-label">컬러 스왑: <em id="p1-palette-name">홍련 레드</em></span>
+              <div class="swatch-row">
+                <button type="button" class="swatch-btn active" data-p1-color="0" aria-label="P1 컬러 1"></button>
+                <button type="button" class="swatch-btn" data-p1-color="1" aria-label="P1 컬러 2"></button>
+                <button type="button" class="swatch-btn" data-p1-color="2" aria-label="P1 컬러 3"></button>
+                <button type="button" class="swatch-btn" data-p1-color="3" aria-label="P1 컬러 4"></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 중앙: 스테이지, 난이도, P1 주력 기술표 -->
+          <div class="center-col">
+            <div class="opt-group">
+              <span class="opt-label">스테이지 선택</span>
+              <div class="chip-row">
+                <button type="button" class="chip-btn active" data-stage="neon_street">① 네온 밤거리</button>
+                <button type="button" class="chip-btn" data-stage="dojo">② 전통 무술 도장</button>
+              </div>
+            </div>
+
+            <div id="difficulty-row" class="opt-group">
+              <span class="opt-label">CPU 난이도</span>
+              <div class="chip-row three">
+                <button type="button" class="chip-btn" data-diff="easy">하 (EASY)</button>
+                <button type="button" class="chip-btn active" data-diff="normal">중 (NORMAL)</button>
+                <button type="button" class="chip-btn" data-diff="hard">상 (HARD)</button>
+              </div>
+            </div>
+
+            <div class="movelist-card">
+              <div class="movelist-head">P1 주력 기술표 &amp; 자동 콤보 (1·2·3 = 85% / 수동 = 100%)</div>
+              <div id="select-movelist"></div>
+            </div>
+          </div>
+
+          <!-- P2 (CPU) 선택 영역 -->
+          <div class="fighter-col p2-col">
+            <div class="col-tag p2-tag">CPU OPPONENT</div>
+            <div class="preview-wrap">
+              <canvas id="p2-preview-canvas" width="220" height="230"></canvas>
+            </div>
+            <div class="char-title-block">
+              <strong id="p2-select-name">태민 (TAE-MIN)</strong>
+              <small id="p2-select-meta">묵직한 권격 · 푸른 전격 파워</small>
+            </div>
+
+            <div class="opt-group">
+              <span class="opt-label">상대 캐릭터</span>
+              <div class="chip-row">
+                <button type="button" class="chip-btn" data-p2-char="ayeong">아영 (화염)</button>
+                <button type="button" class="chip-btn active" data-p2-char="taemin">태민 (전격)</button>
+              </div>
+            </div>
+
+            <div class="opt-group">
+              <span class="opt-label">상대 의상 (4종)</span>
+              <div class="chip-row four">
+                <button type="button" class="chip-btn active" data-p2-costume="street">스트리트</button>
+                <button type="button" class="chip-btn" data-p2-costume="dobok">도복</button>
+                <button type="button" class="chip-btn" data-p2-costume="suit">수트</button>
+                <button type="button" class="chip-btn" data-p2-costume="cyber">사이버</button>
+              </div>
+            </div>
+
+            <div class="opt-group">
+              <span class="opt-label">컬러 스왑: <em id="p2-palette-name">뇌전 블루</em></span>
+              <div class="swatch-row">
+                <button type="button" class="swatch-btn active" data-p2-color="0" aria-label="P2 컬러 1"></button>
+                <button type="button" class="swatch-btn" data-p2-color="1" aria-label="P2 컬러 2"></button>
+                <button type="button" class="swatch-btn" data-p2-color="2" aria-label="P2 컬러 3"></button>
+                <button type="button" class="swatch-btn" data-p2-color="3" aria-label="P2 컬러 4"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         3. VS 컷인 화면
+         ================================================================= -->
+    <section id="screen-vs" class="overlay-screen hidden">
+      <canvas id="vs-canvas" width="1280" height="720"></canvas>
+      <div class="vs-overlay-ui">
+        <div id="vs-p1-label" class="vs-fighter-tag left"></div>
+        <div class="vs-emblem">VS</div>
+        <div id="vs-p2-label" class="vs-fighter-tag right"></div>
+        <div id="vs-stage-label" class="vs-stage-pill"></div>
+        <div class="vs-skip-hint">클릭 또는 터치하여 즉시 시작</div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         4. 인게임 전투 HUD & 트레이닝 패널
+         ================================================================= -->
+    <section id="hud-fight" class="hud-layer hidden">
+      <div class="hud-top">
+        <!-- P1 체력바 -->
+        <div class="hud-side p1">
+          <div class="hud-meta">
+            <span id="hud-p1-name" class="fighter-name">아영</span>
+            <span id="hud-p1-rage" class="rage-badge hidden">RAGE READY! [Space/R]</span>
+            <div id="hud-p1-rounds" class="round-pips"></div>
+          </div>
+          <div class="hp-track">
+            <div id="hud-p1-hp-delay" class="hp-delay"></div>
+            <div id="hud-p1-hp" class="hp-fill p1"></div>
+          </div>
+        </div>
+
+        <!-- 중앙 타이머 & 일시정지 버튼 -->
+        <div class="hud-center">
+          <div id="hud-timer" class="hud-timer">60</div>
+          <button id="btn-hud-pause" class="btn-pause" type="button" title="일시정지 / 설정 (ESC)">⚙</button>
+        </div>
+
+        <!-- P2 체력바 -->
+        <div class="hud-side p2">
+          <div class="hud-meta">
+            <div id="hud-p2-rounds" class="round-pips"></div>
+            <span id="hud-p2-rage" class="rage-badge hidden">RAGE!</span>
+            <span id="hud-p2-name" class="fighter-name">태민 (CPU)</span>
+          </div>
+          <div class="hp-track reverse">
+            <div id="hud-p2-hp-delay" class="hp-delay"></div>
+            <div id="hud-p2-hp" class="hp-fill p2"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 콤보 카운터 HUD -->
+      <div id="hud-p1-combo" class="combo-box left hidden"></div>
+      <div id="hud-p2-combo" class="combo-box right hidden"></div>
+
+      <!-- 라운드 / KO 배너 -->
+      <div id="round-banner" class="round-banner hidden">ROUND 1</div>
+
+      <!-- 트레이닝 모드 전용 HUD 패널 -->
+      <div id="training-panel" class="training-panel hidden">
+        <div class="training-controls">
+          <button id="btn-toggle-hitbox" class="btn-mini" type="button">히트박스: OFF</button>
+          <button id="btn-training-dummy" class="btn-mini" type="button">더미: 대기</button>
+          <button id="btn-training-reset" class="btn-mini" type="button">위치 리셋</button>
+        </div>
+        <div id="training-move-info" class="training-move-info">기술을 입력하면 판정 · 데미지가 표시됩니다</div>
+        <div id="training-input-log" class="training-input-log"></div>
+      </div>
+
+      <!-- PC 조작 안내 하단 미니 바 (터치 기기에서는 CSS로 숨김) -->
+      <div class="pc-key-hint">
+        이동/앉기/가드: <b>WASD / 방향키</b> · 공격: <b>J(LP) K(RP) U(LK) L(RK) I(LP+RP)</b> · 자동콤보(85%): <b>1 2 3</b> · 레이지: <b>Space</b>
+      </div>
+
+      <!-- ===============================================================
+           모바일/태블릿 전용 소형 반투명 터치 컨트롤
+           (PC 접속 시 및 Gamepad 연결 시 자동으로 완전히 숨김)
+           =============================================================== -->
+      <div id="touch-controls" class="touch-controls hidden">
+        <!-- 좌측 하단: 소형 가상 십자 패드 -->
+        <div id="touch-dpad" class="touch-dpad" aria-label="가상 십자 패드">
+          <div class="dpad-arm up">▲</div>
+          <div class="dpad-arm down">▼</div>
+          <div class="dpad-arm left">◀</div>
+          <div class="dpad-arm right">▶</div>
+          <div class="dpad-core"></div>
+        </div>
+
+        <!-- 우측 하단: 아치형 C1/C2/C3 + 점등형 R + 소형 원형 4버튼 -->
+        <div class="touch-right-cluster">
+          <div class="touch-combo-arc">
+            <button type="button" class="t-btn t-combo c1" data-action="c1">C1</button>
+            <button type="button" class="t-btn t-combo c2" data-action="c2">C2</button>
+            <button type="button" class="t-btn t-combo c3" data-action="c3">C3</button>
+            <button type="button" id="touch-btn-rage" class="t-btn t-rage" data-action="rage">R</button>
+          </div>
+          <div class="touch-main-diamond">
+            <button type="button" class="t-btn t-atk lp" data-action="lp">LP</button>
+            <button type="button" class="t-btn t-atk rp" data-action="rp">RP</button>
+            <button type="button" class="t-btn t-atk lk" data-action="lk">LK</button>
+            <button type="button" class="t-btn t-atk rk" data-action="rk">RK</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         5. KO 및 결과창
+         ================================================================= -->
+    <section id="screen-result" class="overlay-screen hidden">
+      <div class="result-card">
+        <canvas id="result-canvas" width="260" height="250"></canvas>
+        <h2 id="result-title" class="result-title win">VICTORY</h2>
+        <p id="result-subtitle" class="result-subtitle"></p>
+        <div id="result-stats" class="result-stats"></div>
+        <div class="result-actions">
+          <button id="btn-result-rematch" class="btn-primary" type="button">재대결 (REMATCH)</button>
+          <button id="btn-result-select" class="btn-secondary" type="button">캐릭터 선택</button>
+          <button id="btn-result-title" class="btn-ghost" type="button">타이틀로</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         6. 환경 설정 / 일시정지 모달
+         ================================================================= -->
+    <div id="modal-settings" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3>환경 설정</h3>
+          <button id="btn-close-settings" class="btn-close" type="button">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="setting-row">
+            <label for="opt-bgm-vol">BGM 볼륨</label>
+            <input id="opt-bgm-vol" type="range" min="0" max="100" value="50" />
+            <button id="opt-bgm-mute" class="btn-toggle" type="button">ON</button>
+          </div>
+          <div class="setting-row">
+            <label for="opt-sfx-vol">효과음 볼륨</label>
+            <input id="opt-sfx-vol" type="range" min="0" max="100" value="78" />
+            <button id="opt-sfx-mute" class="btn-toggle" type="button">ON</button>
+          </div>
+          <div class="setting-row">
+            <label for="opt-touch-opacity">모바일 버튼 투명도</label>
+            <input id="opt-touch-opacity" type="range" min="20" max="70" value="35" />
+            <span id="opt-touch-opacity-val" class="val-pill">35%</span>
+          </div>
+        </div>
+        <div id="pause-extra-actions" class="pause-actions hidden">
+          <button id="btn-pause-resume" class="btn-primary" type="button">대전 재개</button>
+          <button id="btn-pause-select" class="btn-secondary" type="button">캐릭터 선택</button>
+          <button id="btn-pause-title" class="btn-ghost" type="button">타이틀로</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================
+         7. 모바일 세로(Portrait) 화면 접속 시 가로 모드 전환 안내 오버레이
+         ================================================================= -->
+    <div id="rotate-overlay" class="rotate-overlay hidden">
+      <div class="rotate-box">
+        <div class="rotate-icon">📱 ↻</div>
+        <h3>가로 모드로 회전해 주세요</h3>
+        <p>STREET FURY는 16:9 가로(Landscape) 화면에서 최적의 대전 경험을 제공합니다.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Zero-Build 상대 경로 스크립트 로드 -->
+  <script src="./src/config.js"></script>
+  <script src="./src/audio.js"></script>
+  <script src="./src/input.js"></script>
+  <script src="./src/assets.js"></script>
+  <script src="./src/fighter.js"></script>
+  <script src="./src/ai.js"></script>
+  <script src="./src/engine.js"></script>
+</body>
+</html>

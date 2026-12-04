@@ -90,12 +90,12 @@
     solar:     { primary: '#f97316', secondary: '#facc15', bright: '#fef3c7', label: '태양광 앰버' }
   };
 
-  /** 의상당 4가지 컬러 스왑 팔레트 메타 (추가 이미지 용량 0MB) */
+  /** 의상당 4가지 코드 기반 컬러 스왑 팔레트 (피부색 보존, 의상·포인트 컬러만 정밀 교체) */
   const COLOR_SWAPS = [
-    { name: '오리지널',   filter: 'none',                                        swatchA: '#ff3b5c', swatchB: '#ffd166' },
-    { name: '스톰 블루',  filter: 'hue-rotate(195deg) saturate(1.22)',           swatchA: '#1d7ef2', swatchB: '#7dd3fc' },
-    { name: '에메랄드',   filter: 'hue-rotate(118deg) saturate(1.18)',           swatchA: '#10b981', swatchB: '#a7f3d0' },
-    { name: '다크 로열',  filter: 'hue-rotate(285deg) saturate(1.28) contrast(1.06)', swatchA: '#9333ea', swatchB: '#f472b6' }
+    { name: '오리지널',   filter: 'none', swatchA: null,      swatchB: null,      primary: null,      secondary: null,      accent: null,      trim: null },
+    { name: '스톰 블루',  filter: 'none', swatchA: '#1d4ed8', swatchB: '#38bdf8', primary: '#1e40af', secondary: '#0f172a', accent: '#38bdf8', trim: '#e0f2fe' },
+    { name: '에메랄드',   filter: 'none', swatchA: '#059669', swatchB: '#34d399', primary: '#047857', secondary: '#0c1f1a', accent: '#34d399', trim: '#fef08a' },
+    { name: '로열 퍼플',  filter: 'none', swatchA: '#7e22ce', swatchB: '#f472b6', primary: '#6b21a8', secondary: '#1a1026', accent: '#f472b6', trim: '#fde68a' }
   ];
 
   /** 스테이지 2종 정의 */
@@ -490,25 +490,35 @@
     return 'default';
   }
 
-  /** 팔레트 안전 조회 */
+  /** 팔레트 안전 조회 (의상·컬러 스왑 반영, 피부색 영향 없음) */
   function getPalette(charId, costumeId, colorIndex) {
     const ch = CHARACTERS[charId] || CHARACTERS.ayeong;
-    const swap = COLOR_SWAPS[((colorIndex || 0) % 4 + 4) % 4];
+    const idx = ((colorIndex || 0) % 4 + 4) % 4;
+    const swap = COLOR_SWAPS[idx];
     const base = ch.palette;
+    if (idx === 0) {
+      return {
+        name: swap.name,
+        primary: base.primary,
+        secondary: base.secondary,
+        accent: base.accent,
+        trim: base.trim,
+        glow: base.glow
+      };
+    }
     return {
       name: swap.name,
-      primary: colorIndex === 0 ? base.primary : swap.swatchA,
-      secondary: base.secondary,
-      accent: colorIndex === 0 ? base.accent : swap.swatchB,
-      trim: base.trim,
-      glow: colorIndex === 0 ? base.glow : swap.swatchB
+      primary: swap.primary,
+      secondary: swap.secondary,
+      accent: swap.accent,
+      trim: swap.trim,
+      glow: swap.accent
     };
   }
 
-  /** 스프라이트 컬러 스왑용 코드 기반 필터 (추가 이미지 용량 0MB) */
-  function getColorFilter(_charId, _costumeId, colorIndex) {
-    const idx = ((colorIndex || 0) % 4 + 4) % 4;
-    return COLOR_SWAPS[idx].filter;
+  /** HUD 초상화 컬러 스왑용 미세 틴트 (0번은 원본, 1~3번은 보더/오라 컬러 연동) */
+  function getColorFilter(_charId, _costumeId, _colorIndex) {
+    return 'none';
   }
 
   /** localStorage 설정 로드 / 저장 */

@@ -715,20 +715,21 @@
       this.vsReady = true;
     }
 
-    /** HUD 초상화 캔버스에 합성 의상(비키니 포함) 및 컬러 스왑 직접 렌더링 (file:// & https:// 100% 호환) */
+    /** HUD 초상화 캔버스에 고해상도 원화 초상화 직접 렌더링 (비동기 로드 완료 시 자동 재드로우) */
     _applyHudPortrait(canvasEl, fighter) {
       if (!canvasEl || !fighter) return;
-      const ctx = canvasEl.getContext ? canvasEl.getContext('2d') : null;
-      if (!ctx) return;
-      ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
-      const styled = this.assets.requestPortrait(fighter.charId, fighter.costumeId);
-      if (styled) {
-        ctx.save();
-        const cf = SF.getColorFilter(fighter.charId, fighter.costumeId, fighter.colorIndex);
-        if (cf && cf !== 'none') ctx.filter = cf;
-        ctx.drawImage(styled, 0, 0, canvasEl.width, canvasEl.height);
-        ctx.filter = 'none';
-        ctx.restore();
+      const drawPort = (img) => {
+        const ctx = canvasEl.getContext ? canvasEl.getContext('2d') : null;
+        if (!ctx || !img) return;
+        ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
+        ctx.drawImage(img, 0, 0, canvasEl.width, canvasEl.height);
+      };
+      const cached = this.assets.requestPortrait(fighter.charId);
+      if (cached) {
+        drawPort(cached);
+      } else {
+        const url = this.assets.getPortraitUrl(fighter.charId);
+        this.assets.ensureImage(`portrait:${fighter.charId}`, url).then((img) => drawPort(img));
       }
     }
 
@@ -1292,10 +1293,10 @@
       // 타이틀 / 선택 화면 배경 캔버스 연출
       if (this.screen === 'title' || this.screen === 'select') {
         this.renderer.renderStage(ctx, this.stageId, this.timeSec, null);
-        // 타이틀 배경에 아영 vs 태민 고화질 일러스트 대결 구도
+        // 타이틀 배경에 아영 vs 태민 역동적 대결 구도
         if (this.screen === 'title') {
-          this.renderer.renderPreviewCharacter(ctx, 325, SF.CONFIG.GROUND_Y + 8, 1.24, 1, 'ayeong', 'default', 0, this.timeSec, 6);
-          this.renderer.renderPreviewCharacter(ctx, 955, SF.CONFIG.GROUND_Y + 8, 1.24, -1, 'taemin', 'default', 0, this.timeSec, 6);
+          this.renderer.renderPreviewCharacter(ctx, 325, SF.CONFIG.GROUND_Y + 6, 1.18, 1, 'ayeong', 'default', 0, this.timeSec, 'high_kick');
+          this.renderer.renderPreviewCharacter(ctx, 955, SF.CONFIG.GROUND_Y + 6, 1.18, -1, 'taemin', 'default', 0, this.timeSec, 'deathfist');
         }
         if (this.screen === 'select') {
           this._renderSelectPreviews();
@@ -1384,7 +1385,7 @@
         bg.addColorStop(1, 'rgba(0,0,0,0)');
         c.fillStyle = bg;
         c.fillRect(0, 0, canvas.width, canvas.height);
-        this.renderer.renderPreviewCharacter(c, canvas.width / 2, canvas.height - 6, 0.72, facing, sel.charId, sel.costumeId, sel.colorIndex, this.timeSec, 0);
+        this.renderer.renderPreviewCharacter(c, canvas.width / 2, canvas.height - 10, 0.78, facing, sel.charId, sel.costumeId, sel.colorIndex, this.timeSec, 'idle');
       };
       drawPreview(this.dom.p1PreviewCanvas, this.selection.p1, 1);
       drawPreview(this.dom.p2PreviewCanvas, this.selection.p2, -1);
@@ -1404,8 +1405,8 @@
       c.fillStyle = pal2.primary + '55';
       c.beginPath(); c.moveTo(canvas.width * 0.56, 0); c.lineTo(canvas.width, 0); c.lineTo(canvas.width, canvas.height); c.lineTo(canvas.width * 0.46, canvas.height); c.closePath(); c.fill();
 
-      this.renderer.renderPreviewCharacter(c, canvas.width * 0.27, canvas.height - 32, 1.52, 1, this.selection.p1.charId, this.selection.p1.costumeId, this.selection.p1.colorIndex, this.timeSec, 6);
-      this.renderer.renderPreviewCharacter(c, canvas.width * 0.73, canvas.height - 32, 1.52, -1, this.selection.p2.charId, this.selection.p2.costumeId, this.selection.p2.colorIndex, this.timeSec, 6);
+      this.renderer.renderPreviewCharacter(c, canvas.width * 0.27, canvas.height - 32, 1.56, 1, this.selection.p1.charId, this.selection.p1.costumeId, this.selection.p1.colorIndex, this.timeSec, 'high_kick');
+      this.renderer.renderPreviewCharacter(c, canvas.width * 0.73, canvas.height - 32, 1.56, -1, this.selection.p2.charId, this.selection.p2.costumeId, this.selection.p2.colorIndex, this.timeSec, 'deathfist');
     }
 
     _renderResultPreview() {
@@ -1414,7 +1415,7 @@
       const c = canvas.getContext('2d');
       c.clearRect(0, 0, canvas.width, canvas.height);
       const winner = this.roundsWon[0] >= this.roundsWon[1] ? this.fighters[0] : this.fighters[1];
-      this.renderer.renderPreviewCharacter(c, canvas.width / 2, canvas.height - 6, 0.78, 1, winner.charId, winner.costumeId, winner.colorIndex, this.timeSec, 0);
+      this.renderer.renderPreviewCharacter(c, canvas.width / 2, canvas.height - 8, 0.86, 1, winner.charId, winner.costumeId, winner.colorIndex, this.timeSec, 'victory');
     }
   }
 

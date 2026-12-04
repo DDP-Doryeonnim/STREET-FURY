@@ -157,33 +157,33 @@
       palette: { primary: '#d92638', secondary: '#1c1f2e', accent: '#ff9a2e', trim: '#f5d27a', glow: '#ff4b2b' },
       bikiniTheme: { skin: '#f4c7ad', skinShade: '#d99e82', top: '#d92638', trim: '#ffd166', pareo: 'rgba(220, 38, 68, 0.58)', glove: '#221824', accent: '#ff9a2e' },
       moveList: [
-        { name: '원투 펀치', cmd: 'LP → RP', level: '상 → 상' },
-        { name: '하단 컷 킥', cmd: '↓ + LK', level: '하단' },
+        { name: '원투 화염 펀치', cmd: 'LP → RP', level: '상 → 상(연계)' },
+        { name: '하단 컷 킥', cmd: '↓ + LK', level: '하단(기습)' },
         { name: '화염 어퍼', cmd: '↘ + RP', level: '중단(띄우기)' },
-        { name: '회전 나래차기', cmd: '→ + RK, RK', level: '중 → 상(바운드)' },
-        { name: '불꽃 호미걸이', cmd: '↙ + RK', level: '하단(다운)' },
+        { name: '회전 나래차기', cmd: '→ + RK, RK', level: '중 → 상(2단 바운드)' },
+        { name: '불꽃 호미걸이', cmd: '↙ + RK', level: '하단(강제 다운)' },
         { name: '화염 돌진킥', cmd: '→→ + LK', level: '중단(벽몰이)' },
         { name: '기상 어퍼', cmd: '기상 RP', level: '중단(띄우기)' },
-        { name: '홍련폭풍 (레이지)', cmd: 'Space / R', level: '가드불능' }
+        { name: '홍련폭풍 (레이지)', cmd: 'Space / R', level: '가드불능(5연타)' }
       ],
       autoCombos: {
-        1: { name: '기본 공중 콤보', steps: ['df_rp', 'lp', 'lp_rp', 'f_rk1', 'f_rk2', 'ff_lk'] },
-        2: { name: '하단 기습 띄우기', steps: ['d_lk', 'ws_rp', 'f_rk1', 'f_rk2', 'db_rk'] },
-        3: { name: '고속 가드 압박', steps: ['lp', 'lp_rp', 'f_rk1', 'f_rk2'] }
+        1: { name: '홍련 어퍼 공중 풀콤보', steps: ['df_rp', 'lp', 'lp_rp', 'f_rk1', 'f_rk2', 'ff_lk'] },
+        2: { name: '하단 컷킥 기습 띄우기', steps: ['d_lk', 'ws_rp', 'f_rk1', 'f_rk2', 'db_rk'] },
+        3: { name: '고속 홍련 가드 압박', steps: ['lp', 'lp_rp', 'f_rk1', 'f_rk2'] }
       },
       moves: {
-        lp:    { id: 'lp', name: '왼손 잽', level: 'high', pose: 'jab', anim: 'ATTACK_LIGHT', startup: 6, active: 4, recovery: 9, dmg: 46, hitstun: 16, blockstun: 10, pushback: 18, advance: 6, hitbox: { x: 24, y: -138, w: 94, h: 38 }, chainTo: ['lp_rp'], cancelFrame: 8, effect: 'none', sfx: 'light' },
-        lp_rp: { id: 'lp_rp', name: '원투 펀치', level: 'high', pose: 'straight', anim: 'ATTACK_LIGHT', startup: 7, active: 4, recovery: 12, dmg: 58, hitstun: 18, blockstun: 11, pushback: 24, advance: 12, hitbox: { x: 26, y: -136, w: 102, h: 42 }, effect: 'fire', sfx: 'light' },
+        lp:    { id: 'lp', name: '왼손 잽', level: 'high', pose: 'jab', anim: 'ATTACK_LIGHT', startup: 6, active: 4, recovery: 9, dmg: 46, hitstun: 17, blockstun: 10, pushback: 16, advance: 8, hitbox: { x: 24, y: -138, w: 96, h: 40 }, chainTo: ['lp_rp'], cancelFrame: 8, effect: 'none', sfx: 'light' },
+        lp_rp: { id: 'lp_rp', name: '원투 화염 펀치', level: 'high', pose: 'straight', anim: 'ATTACK_LIGHT', startup: 7, active: 4, recovery: 12, dmg: 60, hitstun: 19, blockstun: 11, pushback: 22, advance: 14, hitbox: { x: 26, y: -136, w: 106, h: 44 }, chainTo: ['f_rk1'], cancelFrame: 9, effect: 'fire', sfx: 'light' },
         rp:    { id: 'rp', name: '오른손 스트레이트', level: 'high', pose: 'straight', anim: 'ATTACK_HEAVY', startup: 9, active: 4, recovery: 13, dmg: 68, hitstun: 18, blockstun: 11, pushback: 28, advance: 10, hitbox: { x: 24, y: -134, w: 104, h: 40 }, effect: 'none', sfx: 'light' },
         lk:    { id: 'lk', name: '미들 스냅 킥', level: 'mid', pose: 'mid_kick', anim: 'ATTACK_LIGHT', startup: 9, active: 5, recovery: 13, dmg: 70, hitstun: 18, blockstun: 12, pushback: 28, advance: 10, hitbox: { x: 24, y: -102, w: 108, h: 46 }, effect: 'none', sfx: 'light' },
         rk:    { id: 'rk', name: '하이 라운드 킥', level: 'high', pose: 'high_kick', anim: 'ATTACK_HEAVY', startup: 10, active: 5, recovery: 15, dmg: 84, hitstun: 20, blockstun: 12, pushback: 34, advance: 12, hitbox: { x: 24, y: -146, w: 114, h: 48 }, effect: 'fire', sfx: 'heavy' },
-        d_lk:  { id: 'd_lk', name: '하단 컷 킥', level: 'low', pose: 'low_kick', anim: 'ATTACK_LIGHT', startup: 8, active: 5, recovery: 13, dmg: 68, hitstun: 20, blockstun: 12, pushback: 18, advance: 10, hitbox: { x: 20, y: -42, w: 118, h: 40 }, effect: 'fire', sfx: 'light' },
-        df_rp: { id: 'df_rp', name: '화염 어퍼', level: 'mid', pose: 'uppercut', anim: 'ATTACK_HEAVY', startup: 10, active: 5, recovery: 18, dmg: 92, hitstun: 26, blockstun: 13, pushback: 16, advance: 14, launchVy: -15.6, launchVx: 3.0, hitbox: { x: 22, y: -156, w: 100, h: 110 }, effect: 'fire', sfx: 'launch', heavy: true },
-        f_rk1: { id: 'f_rk1', name: '회전 나래차기 1타', level: 'mid', pose: 'spin_kick1', anim: 'ATTACK_HEAVY', startup: 10, active: 5, recovery: 15, dmg: 72, hitstun: 20, blockstun: 12, pushback: 16, advance: 20, hitbox: { x: 20, y: -124, w: 118, h: 64 }, chainTo: ['f_rk2'], cancelFrame: 12, effect: 'fire', sfx: 'light' },
-        f_rk2: { id: 'f_rk2', name: '회전 나래차기 2타', level: 'high', pose: 'spin_kick2', anim: 'SPECIAL_BOUND', startup: 8, active: 5, recovery: 16, dmg: 86, hitstun: 22, blockstun: 13, pushback: 36, advance: 18, bound: true, hitbox: { x: 20, y: -152, w: 126, h: 78 }, effect: 'fire', sfx: 'heavy', heavy: true },
-        db_rk: { id: 'db_rk', name: '불꽃 호미걸이', level: 'low', pose: 'sweep', anim: 'SPECIAL_BOUND', startup: 11, active: 6, recovery: 19, dmg: 102, hitstun: 24, blockstun: 14, pushback: 26, advance: 16, knockdown: true, hitbox: { x: 18, y: -96, w: 130, h: 94 }, effect: 'fire', sfx: 'heavy', heavy: true },
-        ff_lk: { id: 'ff_lk', name: '화염 돌진킥', level: 'mid', pose: 'dash_kick', anim: 'ATTACK_HEAVY', startup: 10, active: 7, recovery: 19, dmg: 126, hitstun: 26, blockstun: 14, pushback: 46, advance: 48, wallSplat: true, launchVx: 10.5, launchVy: -7.5, heavy: true, hitbox: { x: 22, y: -134, w: 132, h: 78 }, effect: 'fire', sfx: 'heavy' },
-        ws_rp: { id: 'ws_rp', name: '기상 어퍼', level: 'mid', pose: 'uppercut', anim: 'ATTACK_HEAVY', startup: 9, active: 5, recovery: 17, dmg: 94, hitstun: 26, blockstun: 13, pushback: 16, advance: 12, launchVy: -15.4, launchVx: 3.0, hitbox: { x: 22, y: -156, w: 100, h: 110 }, effect: 'fire', sfx: 'launch', heavy: true },
+        d_lk:  { id: 'd_lk', name: '하단 컷 킥', level: 'low', pose: 'low_kick', anim: 'ATTACK_LIGHT', startup: 8, active: 5, recovery: 13, dmg: 68, hitstun: 21, blockstun: 12, pushback: 16, advance: 12, hitbox: { x: 20, y: -42, w: 120, h: 42 }, effect: 'fire', sfx: 'light' },
+        df_rp: { id: 'df_rp', name: '화염 어퍼', level: 'mid', pose: 'uppercut', anim: 'ATTACK_HEAVY', startup: 10, active: 5, recovery: 18, dmg: 92, hitstun: 26, blockstun: 13, pushback: 14, advance: 16, launchVy: -15.8, launchVx: 2.8, hitbox: { x: 22, y: -158, w: 104, h: 112 }, effect: 'fire', sfx: 'launch', heavy: true },
+        f_rk1: { id: 'f_rk1', name: '회전 나래차기 1타', level: 'mid', pose: 'spin_kick1', anim: 'ATTACK_HEAVY', startup: 9, active: 5, recovery: 15, dmg: 74, hitstun: 21, blockstun: 12, pushback: 16, advance: 22, hitbox: { x: 20, y: -126, w: 122, h: 68 }, chainTo: ['f_rk2'], cancelFrame: 11, effect: 'fire', sfx: 'light' },
+        f_rk2: { id: 'f_rk2', name: '회전 나래차기 2타', level: 'high', pose: 'spin_kick2', anim: 'SPECIAL_BOUND', startup: 8, active: 5, recovery: 16, dmg: 88, hitstun: 23, blockstun: 13, pushback: 32, advance: 20, bound: true, hitbox: { x: 20, y: -154, w: 128, h: 82 }, effect: 'fire', sfx: 'heavy', heavy: true },
+        db_rk: { id: 'db_rk', name: '불꽃 호미걸이', level: 'low', pose: 'sweep', anim: 'SPECIAL_BOUND', startup: 10, active: 6, recovery: 18, dmg: 104, hitstun: 24, blockstun: 14, pushback: 26, advance: 18, knockdown: true, hitbox: { x: 18, y: -98, w: 134, h: 96 }, effect: 'fire', sfx: 'heavy', heavy: true },
+        ff_lk: { id: 'ff_lk', name: '화염 돌진킥', level: 'mid', pose: 'dash_kick', anim: 'SPECIAL_BOUND', startup: 10, active: 7, recovery: 19, dmg: 128, hitstun: 26, blockstun: 14, pushback: 46, advance: 50, wallSplat: true, launchVx: 10.6, launchVy: -7.6, heavy: true, hitstop: 7, shake: 14, hitbox: { x: 22, y: -136, w: 136, h: 82 }, effect: 'fire', sfx: 'heavy' },
+        ws_rp: { id: 'ws_rp', name: '기상 어퍼', level: 'mid', pose: 'uppercut', anim: 'ATTACK_HEAVY', startup: 9, active: 5, recovery: 17, dmg: 94, hitstun: 26, blockstun: 13, pushback: 14, advance: 14, launchVy: -15.6, launchVx: 2.8, hitbox: { x: 22, y: -156, w: 104, h: 112 }, effect: 'fire', sfx: 'launch', heavy: true },
         wakeup_kick: { id: 'wakeup_kick', name: '기상 킥', level: 'mid', pose: 'mid_kick', anim: 'ATTACK_HEAVY', startup: 9, active: 6, recovery: 17, invulnFrames: 12, dmg: 74, hitstun: 20, blockstun: 12, pushback: 40, advance: 16, knockdown: true, hitbox: { x: 18, y: -96, w: 118, h: 56 }, effect: 'fire', sfx: 'heavy' },
         rage_art: { id: 'rage_art', name: '홍련폭풍', level: 'unblockable', pose: 'rage_ayeong', anim: 'RAGE_ARTS', startup: 14, active: 14, recovery: 26, superArmor: true, unblockable: true, dmg: 285, hitstun: 36, blockstun: 18, pushback: 62, advance: 66, launchVx: 12.0, launchVy: -10.5, wallSplat: true, heavy: true, multiHit: 5, cutin: true, hitbox: { x: 16, y: -162, w: 168, h: 126 }, effect: 'fire', sfx: 'rage' }
       }
@@ -322,33 +322,33 @@
       rageName: '뇌신강림', rageEnName: 'THUNDER GOD DESCENT',
       palette: { primary: '#1c428a', secondary: '#161b26', accent: '#36c9ff', trim: '#e0ecff', glow: '#29b6ff' },
       moveList: [
-        { name: '섬광 잽 스트레이트', cmd: 'LP → LP', level: '상 → 상' },
+        { name: '섬광 잽 스트레이트', cmd: 'LP → LP / LP → RP', level: '상 → 상(연계)' },
         { name: '전격 어퍼', cmd: '↘ + RP / →↓↘ + RP', level: '중단(띄우기)' },
-        { name: '뇌전 붕권', cmd: '↓↘→ + RP', level: '중단(단발 강타·벽몰이)' },
-        { name: '지진 발차기', cmd: '↓ + RK', level: '하단' },
+        { name: '뇌전 붕권', cmd: '↓↘→ + RP', level: '중단(강타·벽몰이)' },
+        { name: '지진 발차기', cmd: '↓ + RK', level: '하단(카운터)' },
         { name: '전격 내려찍기', cmd: '→ + LP+RP / I', level: '중단(바운드)' },
         { name: '전진 강타', cmd: '→ + RP', level: '중단(카운터·벽몰이)' },
         { name: '기상 어퍼', cmd: '기상 RP', level: '중단(띄우기)' },
-        { name: '뇌신강림 (레이지)', cmd: 'Space / R', level: '중단(슈퍼아머)' }
+        { name: '뇌신강림 (레이지)', cmd: 'Space / R', level: '중단(슈퍼아머·3연타)' }
       ],
       autoCombos: {
-        1: { name: '전격 어퍼 국민 콤보', steps: ['df_rp', 'lp', 'lp_rp', 'f_lprp', 'qcf_rp'] },
-        2: { name: '지진 발차기 카운터', steps: ['d_rk', 'ws_rp', 'qcf_rp'] },
-        3: { name: '가드 압박 · 벽 몰이', steps: ['lp', 'lp_lp', 'f_rp'] }
+        1: { name: '전격 어퍼 국민 공중 콤보', steps: ['df_rp', 'lp', 'lp_rp', 'f_lprp', 'qcf_rp'] },
+        2: { name: '지진 발차기 기상 바운드', steps: ['d_rk', 'ws_rp', 'f_lprp', 'qcf_rp'] },
+        3: { name: '섬광 압박 · 벽 몰이', steps: ['lp', 'lp_lp', 'f_rp'] }
       },
       moves: {
-        lp:     { id: 'lp', name: '섬광 잽', level: 'high', pose: 'jab', anim: 'ATTACK_LIGHT', startup: 7, active: 4, recovery: 10, dmg: 52, hitstun: 16, blockstun: 11, pushback: 18, advance: 6, hitbox: { x: 26, y: -146, w: 98, h: 40 }, chainTo: ['lp_lp', 'lp_rp'], cancelFrame: 9, effect: 'lightning', sfx: 'light' },
-        lp_lp:  { id: 'lp_lp', name: '섬광 잽 스트레이트', level: 'high', pose: 'straight', anim: 'ATTACK_LIGHT', startup: 8, active: 5, recovery: 14, dmg: 74, hitstun: 19, blockstun: 12, pushback: 42, advance: 14, hitbox: { x: 26, y: -144, w: 112, h: 42 }, effect: 'lightning', sfx: 'heavy' },
-        lp_rp:  { id: 'lp_rp', name: '전격 원투', level: 'high', pose: 'straight', anim: 'ATTACK_LIGHT', startup: 8, active: 4, recovery: 13, dmg: 66, hitstun: 18, blockstun: 11, pushback: 22, advance: 12, hitbox: { x: 26, y: -144, w: 108, h: 42 }, effect: 'lightning', sfx: 'light' },
+        lp:     { id: 'lp', name: '섬광 잽', level: 'high', pose: 'jab', anim: 'ATTACK_LIGHT', startup: 7, active: 4, recovery: 10, dmg: 52, hitstun: 17, blockstun: 11, pushback: 16, advance: 8, hitbox: { x: 26, y: -146, w: 100, h: 42 }, chainTo: ['lp_lp', 'lp_rp'], cancelFrame: 9, effect: 'lightning', sfx: 'light' },
+        lp_lp:  { id: 'lp_lp', name: '섬광 잽 스트레이트', level: 'high', pose: 'straight', anim: 'ATTACK_LIGHT', startup: 8, active: 5, recovery: 13, dmg: 74, hitstun: 20, blockstun: 12, pushback: 28, advance: 16, hitbox: { x: 26, y: -144, w: 114, h: 44 }, chainTo: ['f_rp'], cancelFrame: 10, effect: 'lightning', sfx: 'heavy' },
+        lp_rp:  { id: 'lp_rp', name: '전격 원투', level: 'high', pose: 'straight', anim: 'ATTACK_LIGHT', startup: 8, active: 4, recovery: 13, dmg: 66, hitstun: 19, blockstun: 11, pushback: 20, advance: 14, hitbox: { x: 26, y: -144, w: 110, h: 44 }, chainTo: ['f_lprp'], cancelFrame: 10, effect: 'lightning', sfx: 'light' },
         rp:     { id: 'rp', name: '헤비 스트레이트', level: 'mid', pose: 'straight', anim: 'ATTACK_HEAVY', startup: 10, active: 5, recovery: 15, dmg: 84, hitstun: 20, blockstun: 12, pushback: 32, advance: 12, hitbox: { x: 24, y: -136, w: 110, h: 46 }, effect: 'lightning', sfx: 'heavy' },
         lk:     { id: 'lk', name: '미들 킥', level: 'mid', pose: 'mid_kick', anim: 'ATTACK_LIGHT', startup: 10, active: 5, recovery: 15, dmg: 76, hitstun: 18, blockstun: 12, pushback: 28, advance: 10, hitbox: { x: 24, y: -106, w: 108, h: 46 }, effect: 'none', sfx: 'light' },
         rk:     { id: 'rk', name: '헤비 하이 킥', level: 'high', pose: 'high_kick', anim: 'ATTACK_HEAVY', startup: 11, active: 5, recovery: 16, dmg: 90, hitstun: 21, blockstun: 13, pushback: 38, advance: 12, hitbox: { x: 24, y: -154, w: 116, h: 48 }, effect: 'lightning', sfx: 'heavy' },
-        df_rp:  { id: 'df_rp', name: '전격 어퍼', level: 'mid', pose: 'uppercut', anim: 'ATTACK_HEAVY', startup: 11, active: 5, recovery: 19, dmg: 102, hitstun: 26, blockstun: 13, pushback: 16, advance: 16, launchVy: -15.8, launchVx: 3.0, hitbox: { x: 22, y: -166, w: 106, h: 118 }, effect: 'lightning', sfx: 'launch', heavy: true },
-        qcf_rp: { id: 'qcf_rp', name: '뇌전 붕권', level: 'mid', pose: 'deathfist', anim: 'ATTACK_HEAVY', startup: 11, active: 6, recovery: 21, dmg: 148, hitstun: 28, blockstun: 15, pushback: 54, advance: 38, wallSplat: true, launchVx: 11.8, launchVy: -6.8, heavy: true, hitstop: 8, shake: 16, hitbox: { x: 24, y: -140, w: 136, h: 72 }, effect: 'lightning', sfx: 'heavy' },
-        d_rk:   { id: 'd_rk', name: '지진 발차기', level: 'low', pose: 'low_kick', anim: 'ATTACK_LIGHT', startup: 10, active: 6, recovery: 15, dmg: 84, hitstun: 22, blockstun: 13, pushback: 22, advance: 12, hitbox: { x: 20, y: -44, w: 124, h: 42 }, effect: 'lightning', sfx: 'heavy' },
-        f_lprp: { id: 'f_lprp', name: '전격 내려찍기', level: 'mid', pose: 'overhead_slam', anim: 'SPECIAL_BOUND', startup: 11, active: 6, recovery: 18, dmg: 108, hitstun: 24, blockstun: 14, pushback: 24, advance: 20, bound: true, heavy: true, hitbox: { x: 22, y: -160, w: 120, h: 120 }, effect: 'lightning', sfx: 'heavy' },
-        f_rp:   { id: 'f_rp', name: '전진 강타', level: 'mid', pose: 'power_hook', anim: 'ATTACK_HEAVY', startup: 12, active: 5, recovery: 18, dmg: 114, hitstun: 24, blockstun: 14, pushback: 44, advance: 28, wallSplat: true, counterStun: 34, heavy: true, hitbox: { x: 24, y: -142, w: 122, h: 58 }, effect: 'lightning', sfx: 'heavy' },
-        ws_rp:  { id: 'ws_rp', name: '기상 어퍼', level: 'mid', pose: 'uppercut', anim: 'ATTACK_HEAVY', startup: 10, active: 5, recovery: 18, dmg: 98, hitstun: 26, blockstun: 13, pushback: 16, advance: 14, launchVy: -15.5, launchVx: 3.0, hitbox: { x: 22, y: -164, w: 104, h: 114 }, effect: 'lightning', sfx: 'launch', heavy: true },
+        df_rp:  { id: 'df_rp', name: '전격 어퍼', level: 'mid', pose: 'uppercut', anim: 'ATTACK_HEAVY', startup: 11, active: 5, recovery: 19, dmg: 102, hitstun: 26, blockstun: 13, pushback: 14, advance: 16, launchVy: -15.8, launchVx: 2.8, hitbox: { x: 22, y: -166, w: 108, h: 120 }, effect: 'lightning', sfx: 'launch', heavy: true },
+        qcf_rp: { id: 'qcf_rp', name: '뇌전 붕권', level: 'mid', pose: 'deathfist', anim: 'SPECIAL_BOUND', startup: 11, active: 6, recovery: 21, dmg: 148, hitstun: 28, blockstun: 15, pushback: 54, advance: 40, wallSplat: true, launchVx: 11.8, launchVy: -6.8, heavy: true, hitstop: 8, shake: 16, hitbox: { x: 24, y: -142, w: 140, h: 76 }, effect: 'lightning', sfx: 'heavy' },
+        d_rk:   { id: 'd_rk', name: '지진 발차기', level: 'low', pose: 'low_kick', anim: 'ATTACK_LIGHT', startup: 10, active: 6, recovery: 15, dmg: 84, hitstun: 22, blockstun: 13, pushback: 18, advance: 14, hitbox: { x: 20, y: -44, w: 126, h: 44 }, effect: 'lightning', sfx: 'heavy' },
+        f_lprp: { id: 'f_lprp', name: '전격 내려찍기', level: 'mid', pose: 'overhead_slam', anim: 'SPECIAL_BOUND', startup: 10, active: 6, recovery: 18, dmg: 108, hitstun: 24, blockstun: 14, pushback: 22, advance: 22, bound: true, heavy: true, hitbox: { x: 22, y: -162, w: 124, h: 122 }, effect: 'lightning', sfx: 'heavy' },
+        f_rp:   { id: 'f_rp', name: '전진 강타', level: 'mid', pose: 'power_hook', anim: 'ATTACK_HEAVY', startup: 11, active: 5, recovery: 18, dmg: 114, hitstun: 24, blockstun: 14, pushback: 46, advance: 30, wallSplat: true, counterStun: 34, heavy: true, hitstop: 7, shake: 13, hitbox: { x: 24, y: -144, w: 126, h: 60 }, effect: 'lightning', sfx: 'heavy' },
+        ws_rp:  { id: 'ws_rp', name: '기상 어퍼', level: 'mid', pose: 'uppercut', anim: 'ATTACK_HEAVY', startup: 10, active: 5, recovery: 18, dmg: 98, hitstun: 26, blockstun: 13, pushback: 14, advance: 16, launchVy: -15.6, launchVx: 2.8, hitbox: { x: 22, y: -164, w: 108, h: 116 }, effect: 'lightning', sfx: 'launch', heavy: true },
         wakeup_kick: { id: 'wakeup_kick', name: '기상 킥', level: 'mid', pose: 'mid_kick', anim: 'ATTACK_HEAVY', startup: 10, active: 6, recovery: 18, invulnFrames: 12, dmg: 82, hitstun: 20, blockstun: 12, pushback: 42, advance: 16, knockdown: true, hitbox: { x: 18, y: -100, w: 120, h: 56 }, effect: 'lightning', sfx: 'heavy' },
         rage_art: { id: 'rage_art', name: '뇌신강림', level: 'mid', pose: 'rage_taemin', anim: 'RAGE_ARTS', startup: 14, active: 14, recovery: 26, superArmor: true, unblockable: false, dmg: 310, hitstun: 38, blockstun: 18, pushback: 66, advance: 58, launchVx: 11.2, launchVy: -12.0, wallSplat: true, heavy: true, multiHit: 3, cutin: true, hitbox: { x: 18, y: -174, w: 168, h: 138 }, effect: 'lightning', sfx: 'rage' }
       }

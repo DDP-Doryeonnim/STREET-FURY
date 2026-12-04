@@ -10,14 +10,47 @@
   /** 기본 내장 상대 경로 매니페스트 (GitHub Pages 및 file:// 100% 호환) */
   const DEFAULT_MANIFEST = {
     portraits: {
-      ayeong:  './assets/characters/ayeong_portrait.png',
+      ayeong:  './assets/characters/ayeong_default_portrait.png',
       seoyeon: './assets/characters/seoyeon_portrait.png',
       yuna:    './assets/characters/yuna_portrait.png',
       harin:   './assets/characters/harin_portrait.png',
-      taemin:  './assets/characters/taemin_portrait.png',
+      taemin:  './assets/characters/taemin_default_portrait.png',
       jinwoo:  './assets/characters/jinwoo_portrait.png',
       dohyun:  './assets/characters/dohyun_portrait.png',
       kai:     './assets/characters/kai_portrait.png'
+    },
+    outfitPortraits: {
+      ayeong: {
+        default: './assets/characters/ayeong_default_portrait.png',
+        dobok:   './assets/characters/ayeong_dobok_portrait.png',
+        dress:   './assets/characters/ayeong_dress_portrait.png',
+        bikini:  './assets/characters/ayeong_bikini_portrait.png'
+      },
+      taemin: {
+        default: './assets/characters/taemin_default_portrait.png',
+        dobok:   './assets/characters/taemin_dobok_portrait.png',
+        suit:    './assets/characters/taemin_suit_portrait.png',
+        cyber:   './assets/characters/taemin_cyber_portrait.png'
+      }
+    },
+    sheets: {
+      ayeong: {
+        default: './assets/characters/ayeong_default_sheet.png',
+        dobok:   './assets/characters/ayeong_dobok_sheet.png',
+        dress:   './assets/characters/ayeong_dress_sheet.png',
+        bikini:  './assets/characters/ayeong_bikini_sheet.png'
+      },
+      taemin: {
+        default: './assets/characters/taemin_default_sheet.png',
+        dobok:   './assets/characters/taemin_dobok_sheet.png',
+        suit:    './assets/characters/taemin_suit_sheet.png',
+        cyber:   './assets/characters/taemin_cyber_sheet.png'
+      }
+    },
+    cutins: {
+      ayeong: {
+        bikini: './assets/characters/ayeong_bikini_cutin.png'
+      }
     },
     stages: {
       neon_street: './assets/stages/neon_street.jpg',
@@ -25,6 +58,32 @@
     },
     audio: {}
   };
+
+  /** 10동작 고해상도 스프라이트 시트 공통 규격 (3840x420, 10프레임, 발바닥 Anchor Y = 407/420) */
+  const SHEET_SPEC = {
+    FRAMES: 10,
+    CELL_W: 384,
+    CELL_H: 420,
+    FOOT_Y: 407,
+    BODY_H: 385,
+    FOOT_RATIO: 407 / 420
+  };
+
+  /** 60fps 이징 유틸리티 */
+  function easeOutCubic(t) {
+    const u = Math.max(0, Math.min(1, t));
+    return 1 - Math.pow(1 - u, 3);
+  }
+  function easeInOutQuad(t) {
+    const u = Math.max(0, Math.min(1, t));
+    return u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+  }
+  function easeOutBack(t) {
+    const u = Math.max(0, Math.min(1, t));
+    const c1 = 1.55;
+    const c3 = c1 + 1;
+    return 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2);
+  }
 
   /**
    * 8인 캐릭터 외형·체형·헤어·피부·기본복 디테일 프로파일
@@ -151,18 +210,37 @@
   }
 
   /**
-   * 에셋 프리로더 (초상화 8종 + 스테이지 2종 관리, 매치당 필요한 초상화 2장+스테이지 1종 유지)
+   * 에셋 프리로더 (8인 의상별 초상화 · 10동작 시트 · 컷인 · 스테이지 상대경로 관리)
    */
   class AssetManager {
     constructor() {
       this.manifest = {
         portraits: Object.assign({}, DEFAULT_MANIFEST.portraits),
+        outfitPortraits: this._cloneNested(DEFAULT_MANIFEST.outfitPortraits),
+        sheets: this._cloneNested(DEFAULT_MANIFEST.sheets),
+        cutins: this._cloneNested(DEFAULT_MANIFEST.cutins),
         stages: Object.assign({}, DEFAULT_MANIFEST.stages),
         audio: Object.assign({}, DEFAULT_MANIFEST.audio)
       };
       this.loadedImages = new Map();
       this.loadingPromises = new Map();
       this.manifestLoaded = false;
+    }
+
+    _cloneNested(obj) {
+      const out = {};
+      if (!obj) return out;
+      Object.keys(obj).forEach((k) => {
+        out[k] = Object.assign({}, obj[k]);
+      });
+      return out;
+    }
+
+    _mergeNested(target, source) {
+      if (!source) return;
+      Object.keys(source).forEach((k) => {
+        target[k] = Object.assign(target[k] || {}, source[k]);
+      });
     }
 
     async loadManifest() {
@@ -174,6 +252,9 @@
         if (res.ok) {
           const json = await res.json();
           if (json.portraits) Object.assign(this.manifest.portraits, json.portraits);
+          if (json.outfitPortraits) this._mergeNested(this.manifest.outfitPortraits, json.outfitPortraits);
+          if (json.sheets) this._mergeNested(this.manifest.sheets, json.sheets);
+          if (json.cutins) this._mergeNested(this.manifest.cutins, json.cutins);
           if (json.stages) Object.assign(this.manifest.stages, json.stages);
           if (json.audio) Object.assign(this.manifest.audio, json.audio);
         }
@@ -202,10 +283,51 @@
       return p;
     }
 
-    requestPortrait(charId) {
-      const url = this.manifest.portraits[charId];
-      this.ensureImage(`portrait:${charId}`, url);
-      return this.loadedImages.get(`portrait:${charId}`) || null;
+    getPortraitUrl(charId, costumeId) {
+      const cid = costumeId || 'default';
+      const byOutfit = this.manifest.outfitPortraits[charId];
+      if (byOutfit && byOutfit[cid]) return byOutfit[cid];
+      return this.manifest.portraits[charId] || '';
+    }
+
+    requestPortrait(charId, costumeId) {
+      const cid = costumeId || 'default';
+      const url = this.getPortraitUrl(charId, cid);
+      const key = `portrait:${charId}:${cid}`;
+      this.ensureImage(key, url);
+      return this.loadedImages.get(key) || null;
+    }
+
+    getSheetUrl(charId, costumeId) {
+      const cid = costumeId || 'default';
+      const byOutfit = this.manifest.sheets[charId];
+      if (byOutfit && byOutfit[cid]) return byOutfit[cid];
+      return '';
+    }
+
+    requestSheet(charId, costumeId) {
+      const cid = costumeId || 'default';
+      const url = this.getSheetUrl(charId, cid);
+      if (!url) return null;
+      const key = `sheet:${charId}:${cid}`;
+      this.ensureImage(key, url);
+      return this.loadedImages.get(key) || null;
+    }
+
+    getCutinUrl(charId, costumeId) {
+      const cid = costumeId || 'default';
+      const byOutfit = this.manifest.cutins[charId];
+      if (byOutfit && byOutfit[cid]) return byOutfit[cid];
+      return '';
+    }
+
+    requestCutin(charId, costumeId) {
+      const cid = costumeId || 'default';
+      const url = this.getCutinUrl(charId, cid);
+      if (!url) return null;
+      const key = `cutin:${charId}:${cid}`;
+      this.ensureImage(key, url);
+      return this.loadedImages.get(key) || null;
     }
 
     requestStage(stageId) {
@@ -213,26 +335,38 @@
       return this.loadedImages.get(`stage:${stageId}`) || null;
     }
 
-    getPortraitUrl(charId) {
-      return this.manifest.portraits[charId] || '';
-    }
-
     async preloadMatch(p1, p2, stageId) {
       await this.loadManifest();
-      const needed = new Set([`stage:${stageId}`, `portrait:${p1.charId}`, `portrait:${p2.charId}`]);
-      await Promise.all([
-        this.ensureImage(`stage:${stageId}`, this.manifest.stages[stageId]),
-        this.ensureImage(`portrait:${p1.charId}`, this.manifest.portraits[p1.charId]),
-        this.ensureImage(`portrait:${p2.charId}`, this.manifest.portraits[p2.charId])
-      ]);
+      const c1 = p1.costumeId || 'default';
+      const c2 = p2.costumeId || 'default';
+      const tasks = [
+        [`stage:${stageId}`, this.manifest.stages[stageId]],
+        [`portrait:${p1.charId}:${c1}`, this.getPortraitUrl(p1.charId, c1)],
+        [`portrait:${p2.charId}:${c2}`, this.getPortraitUrl(p2.charId, c2)],
+        [`sheet:${p1.charId}:${c1}`, this.getSheetUrl(p1.charId, c1)],
+        [`sheet:${p2.charId}:${c2}`, this.getSheetUrl(p2.charId, c2)],
+        [`cutin:${p1.charId}:${c1}`, this.getCutinUrl(p1.charId, c1)],
+        [`cutin:${p2.charId}:${c2}`, this.getCutinUrl(p2.charId, c2)]
+      ];
+      const needed = new Set();
+      const promises = [];
+      tasks.forEach(([key, url]) => {
+        if (url) {
+          needed.add(key);
+          promises.push(this.ensureImage(key, url));
+        }
+      });
+      await Promise.all(promises);
       Array.from(this.loadedImages.keys()).forEach((k) => {
-        if (!needed.has(k)) this.loadedImages.delete(k);
+        if (!needed.has(k) && !k.startsWith('portrait:')) {
+          this.loadedImages.delete(k);
+        }
       });
     }
   }
 
   /**
-   * 2.5D 해부학적 웹툰 셀-셰이딩 60fps 풀관절 렌더러
+   * 2.5D 고화질 10동작 스프라이트 60fps 모션 엔진 & 폴백 리깅 렌더러
    */
   class Renderer25D {
     constructor(assetManager) {
@@ -244,9 +378,18 @@
           len: 14 + Math.random() * 20, speed: 14 + Math.random() * 9
         });
       }
+      // 속성 잔상·히트 플래시 실루엣 전용 오프스크린 캔버스 (file:// 완전 호환)
+      this._fxCanvas = null;
+      this._fxCtx = null;
+      if (typeof document !== 'undefined' && document.createElement) {
+        this._fxCanvas = document.createElement('canvas');
+        this._fxCanvas.width = SHEET_SPEC.CELL_W;
+        this._fxCanvas.height = SHEET_SPEC.CELL_H;
+        this._fxCtx = this._fxCanvas.getContext('2d');
+      }
     }
 
-    /** 스테이지 렌더링 */
+    /** 스테이지 및 실시간 바닥 그림자 렌더링 (공중 높이·동작·기울기 연동) */
     renderStage(ctx, stageId, timeSec, fighters) {
       const W = SF.CONFIG.CANVAS_WIDTH;
       const H = SF.CONFIG.CANVAS_HEIGHT;
@@ -269,12 +412,12 @@
         ctx.globalAlpha = 0.24;
         fighters.forEach((f) => {
           const elemTheme = SF.ELEMENT_THEMES[f.data.element] || SF.ELEMENT_THEMES.fire;
-          const grad = ctx.createRadialGradient(f.x, groundY + 26, 8, f.x, groundY + 32, 92);
+          const grad = ctx.createRadialGradient(f.x, groundY + 26, 8, f.x, groundY + 32, 96);
           grad.addColorStop(0, elemTheme.primary);
           grad.addColorStop(1, 'rgba(0,0,0,0)');
           ctx.fillStyle = grad;
           ctx.beginPath();
-          ctx.ellipse(f.x, groundY + 32, 92, 26, 0, 0, Math.PI * 2);
+          ctx.ellipse(f.x, groundY + 32, 96, 26, 0, 0, Math.PI * 2);
           ctx.fill();
         });
         ctx.restore();
@@ -283,11 +426,27 @@
       if (fighters) {
         fighters.forEach((f) => {
           const airHeight = Math.max(0, groundY - f.y);
-          const scale = Math.max(0.4, 1 - airHeight / 340);
+          const airScale = Math.max(0.36, 1 - airHeight / 340);
+          const ms = f._motionState;
+          const leanX = ms ? (ms.ox * f.facing * 0.45) : 0;
+          let widthMult = 1.0;
+          if (f.state === 'knockdown' || f.state === 'ko') widthMult = 1.48;
+          else if (f.state === 'dash_f' || f.state === 'dash_b') widthMult = 1.24;
+          else if (f.state === 'attack') widthMult = 1.18;
+          else if (f.state === 'crouch') widthMult = 0.92;
+          else if (f.state === 'idle') widthMult = 1.0 + Math.sin((timeSec || 0) * 5.0) * 0.03;
+
+          const rx = 74 * airScale * widthMult;
+          const ry = 15 * airScale;
+          const sx = f.x + leanX;
           ctx.save();
-          ctx.fillStyle = `rgba(0, 0, 0, ${(0.58 * scale).toFixed(3)})`;
+          const sg = ctx.createRadialGradient(sx, groundY + 4, 6, sx, groundY + 4, rx);
+          sg.addColorStop(0, `rgba(0, 0, 0, ${(0.64 * airScale).toFixed(3)})`);
+          sg.addColorStop(0.7, `rgba(0, 0, 0, ${(0.36 * airScale).toFixed(3)})`);
+          sg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = sg;
           ctx.beginPath();
-          ctx.ellipse(f.x, groundY + 4, 68 * scale, 15 * scale, 0, 0, Math.PI * 2);
+          ctx.ellipse(sx, groundY + 4, rx, ry, 0, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
         });
@@ -392,8 +551,398 @@
       return { pose: base, speed: fighter.state === 'hitstun' || fighter.state === 'bound' ? 0.6 : 0.35 };
     }
 
-    /** 인게임 캐릭터 60fps 풀관절 렌더링 */
-    renderFighter(ctx, fighter, timeSec) {
+    /** 컬러 스왑(0:원본, 1~3:팔레트 시프트) 필터 반환 */
+    _getColorSwapFilter(colorIndex) {
+      const idx = ((colorIndex || 0) % 4 + 4) % 4;
+      if (idx === 1) return 'hue-rotate(195deg) saturate(1.12)';
+      if (idx === 2) return 'hue-rotate(112deg) saturate(1.08)';
+      if (idx === 3) return 'hue-rotate(272deg) saturate(1.14)';
+      return 'none';
+    }
+
+    /** 오프스크린 source-in 실루엣 틴팅 (속성 잔상·히트 플래시·슈퍼아머) */
+    _drawTintedSpriteFrame(ctx, sheetImg, frameIndex, drawW, drawH, color, alpha) {
+      const cellW = sheetImg.width / SHEET_SPEC.FRAMES;
+      const cellH = sheetImg.height;
+      const footOffset = drawH * SHEET_SPEC.FOOT_RATIO;
+      if (this._fxCtx && this._fxCanvas) {
+        const fctx = this._fxCtx;
+        if (this._fxCanvas.width !== Math.round(cellW) || this._fxCanvas.height !== Math.round(cellH)) {
+          this._fxCanvas.width = Math.round(cellW);
+          this._fxCanvas.height = Math.round(cellH);
+        }
+        fctx.clearRect(0, 0, this._fxCanvas.width, this._fxCanvas.height);
+        fctx.globalCompositeOperation = 'source-over';
+        fctx.drawImage(sheetImg, frameIndex * cellW, 0, cellW, cellH, 0, 0, this._fxCanvas.width, this._fxCanvas.height);
+        fctx.globalCompositeOperation = 'source-in';
+        fctx.fillStyle = color;
+        fctx.fillRect(0, 0, this._fxCanvas.width, this._fxCanvas.height);
+        fctx.globalCompositeOperation = 'source-over';
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(this._fxCanvas, -drawW * 0.5, -footOffset, drawW, drawH);
+        ctx.restore();
+      } else {
+        ctx.save();
+        ctx.globalAlpha = alpha * 0.6;
+        ctx.drawImage(sheetImg, frameIndex * cellW, 0, cellW, cellH, -drawW * 0.5, -footOffset, drawW, drawH);
+        ctx.restore();
+      }
+    }
+
+    /**
+     * 10동작 고해상도 스프라이트 60fps 키네마틱스 계산
+     * - 선딜(예비 동작) → 타격/정점(임팩트) → 회수(후딜) 3단계 이징·스쿼시 앤 스트레치·기울기 보간
+     * - 발바닥 기준선(Anchor Y) 고정, 걷기 보행 바운스, 대기 호흡/무릎 바운스/옷자락 리듬
+     */
+    _computeSpriteMotion(fighter, anim, timeSec, isHitstop) {
+      const t = timeSec || 0;
+      let frameIndex = anim.frameIndex;
+      let tx = 0, ty = 0, tsx = 1, tsy = 1, tskew = 0, trot = 0;
+      let blendSpeed = 0.42;
+
+      if (fighter.state === 'idle' || fighter.state === 'victory') {
+        const b1 = Math.sin(t * 5.0);
+        const b2 = Math.sin(t * 2.5 + 0.7);
+        frameIndex = 0;
+        tsy = 1 + b1 * 0.022;
+        tsx = 1 - b1 * 0.015;
+        tskew = b2 * 0.018;
+        ty = 0; // 발바닥 기준선 100% 고정
+        blendSpeed = 0.26;
+      } else if (fighter.state === 'walk_f' || fighter.state === 'walk_b') {
+        const dir = fighter.state === 'walk_f' ? 1 : -1;
+        const ph = t * 11.4 * dir;
+        const strideSin = Math.sin(ph);
+        const strideCos = Math.cos(ph);
+        // 정지 이미지 미끄러짐 완전 방지: 보행 위상에 맞춰 1(전진스텝) ↔ 0(통과자세) 리듬 전환 + 무릎 바운스
+        frameIndex = strideSin >= -0.18 ? 1 : 0;
+        ty = -Math.abs(strideSin) * 7.5;
+        tsy = 0.968 + Math.abs(strideSin) * 0.056;
+        tsx = 1.028 - Math.abs(strideSin) * 0.044;
+        tskew = dir * (0.045 + strideCos * 0.032);
+        tx = dir * strideCos * 5.5;
+        blendSpeed = 0.46;
+      } else if (fighter.state === 'dash_f' || fighter.state === 'dash_b') {
+        const dir = fighter.state === 'dash_f' ? 1 : -1;
+        const p = easeOutCubic(Math.min(1, fighter.stateFrame / 12));
+        const burst = 1 - p;
+        frameIndex = 2;
+        tsx = 1 + 0.12 * burst;
+        tsy = 1 - 0.09 * burst;
+        tskew = dir * (0.15 * burst + 0.04);
+        trot = dir * 0.055 * burst;
+        tx = dir * 12 * burst;
+        blendSpeed = 0.56;
+      } else if (fighter.state === 'crouch' || fighter.state === 'wakeup') {
+        const p = easeOutCubic(Math.min(1, fighter.stateFrame / 8));
+        const enterSquash = 1 - p;
+        const b = Math.sin(t * 5.8);
+        frameIndex = 3;
+        tsy = 1 - 0.13 * enterSquash + b * 0.014;
+        tsx = 1 + 0.09 * enterSquash - b * 0.01;
+        tskew = 0.025;
+        blendSpeed = 0.45;
+      } else if (fighter.state === 'blockstun') {
+        const p = easeOutCubic(Math.min(1, fighter.stateFrame / 10));
+        const rec = 1 - p;
+        frameIndex = fighter.guardIsCrouch ? 3 : 4;
+        tx = -12 * rec;
+        tsx = 1 - 0.06 * rec;
+        tsy = 1 + 0.05 * rec;
+        tskew = -0.09 * rec;
+        blendSpeed = 0.62;
+      } else if (fighter.state === 'attack' && fighter.currentMove) {
+        const m = fighter.currentMove;
+        const isKick = m.pose.includes('kick') || m.pose === 'sweep' || m.pose === 'rage_ayeong';
+        const isUpper = m.pose === 'uppercut';
+        const isLow = m.pose === 'low_kick' || m.pose === 'sweep';
+        const isSlam = m.pose === 'overhead_slam' || m.pose === 'deathfist';
+
+        if (anim.phase === 'startup') {
+          // 1단계: 예비 동작 (선딜 Windup) — 힘 응축 및 백스윙
+          const e = easeInOutQuad(anim.progress);
+          const coil = Math.sin(e * Math.PI);
+          frameIndex = anim.progress < 0.52 ? (isLow || isUpper ? 3 : 0) : anim.frameIndex;
+          tx = -14 * coil;
+          tsx = 1 - (m.heavy ? 0.09 : 0.06) * coil;
+          tsy = isUpper ? (1 - 0.11 * coil) : (1 + 0.06 * coil);
+          tskew = -(m.heavy ? 0.12 : 0.08) * coil;
+          trot = isKick ? -0.05 * coil : -0.03 * coil;
+          blendSpeed = 0.58;
+        } else if (anim.phase === 'active') {
+          // 2단계: 타격 / 정점 (임팩트 Impact Peak) — 폭발적 스냅 + 스쿼시 앤 스트레치
+          const snap = easeOutBack(anim.progress);
+          const peak = Math.max(0.35, 1 - anim.progress * 0.45);
+          frameIndex = anim.frameIndex;
+          const power = m.cutin ? 1.45 : (m.heavy ? 1.2 : 0.9);
+          tx = (14 + 10 * snap) * power;
+          tsx = 1 + 0.10 * power * peak;
+          tsy = isUpper ? (1 + 0.12 * peak) : (isLow ? 0.90 : (1 - 0.05 * peak));
+          ty = isUpper ? -12 * peak : 0;
+          tskew = (isSlam ? 0.16 : 0.11) * power * peak;
+          trot = isKick ? -0.04 * peak : (isSlam ? 0.06 * peak : 0.025 * peak);
+          blendSpeed = 0.78;
+        } else {
+          // 3단계: 회수 동작 (후딜 Recovery) — 부드러운 감속 복귀
+          const e = easeOutCubic(anim.progress);
+          const rem = 1 - e;
+          frameIndex = anim.progress > 0.78 ? 0 : anim.frameIndex;
+          tx = 12 * rem;
+          tsx = 1 + 0.04 * rem;
+          tsy = 1 - 0.03 * rem;
+          tskew = 0.07 * rem;
+          blendSpeed = 0.34;
+        }
+      } else if (fighter.state === 'hitstun') {
+        const p = easeOutCubic(Math.min(1, fighter.stateFrame / 14));
+        const shock = 1 - p;
+        frameIndex = 8;
+        tx = -16 * shock;
+        tsx = 1 - 0.08 * shock;
+        tsy = 1 + 0.08 * shock;
+        tskew = -0.15 * shock - 0.04;
+        trot = -0.11 * shock;
+        blendSpeed = 0.68;
+      } else if (fighter.state === 'airborne' || fighter.state === 'bound') {
+        frameIndex = 8;
+        const velTilt = Math.max(-0.55, Math.min(0.45, fighter.vy * 0.032));
+        trot = -0.38 + velTilt;
+        tsx = fighter.state === 'bound' ? 1.14 : 0.96;
+        tsy = fighter.state === 'bound' ? 0.86 : 1.04;
+        blendSpeed = 0.55;
+      } else if (fighter.state === 'wall_splat') {
+        frameIndex = 8;
+        tsx = 0.88;
+        tsy = 1.10;
+        trot = -0.08;
+        blendSpeed = 0.65;
+      } else if (fighter.state === 'knockdown' || fighter.state === 'ko') {
+        frameIndex = 8;
+        trot = -1.36;
+        tx = -34;
+        ty = -20;
+        tsx = 1.02;
+        tsy = 0.96;
+        blendSpeed = 0.36;
+      }
+
+      // 반동(Recoil) 및 50ms 히트스톱 진동 반영
+      let hitstopJitter = 0;
+      if (fighter.recoilFrames > 0) {
+        const rFrac = fighter.recoilFrames / 11;
+        if (isHitstop) {
+          hitstopJitter = Math.sin(t * 210) * Math.min(6.5, fighter.recoilIntensity * 0.55);
+        } else {
+          tx += -fighter.recoilIntensity * 0.55 * rFrac;
+        }
+      }
+
+      if (!fighter._motionState) {
+        fighter._motionState = {
+          ox: tx, oy: ty, sx: tsx, sy: tsy, skewX: tskew, rot: trot,
+          curFrame: frameIndex, prevFrame: frameIndex, fadeAlpha: 0
+        };
+      } else {
+        const ms = fighter._motionState;
+        if (ms.curFrame !== frameIndex) {
+          ms.prevFrame = ms.curFrame;
+          ms.curFrame = frameIndex;
+          ms.fadeAlpha = 0.34;
+        } else if (ms.fadeAlpha > 0) {
+          ms.fadeAlpha = Math.max(0, ms.fadeAlpha - 0.12);
+        }
+        ms.ox += (tx - ms.ox) * blendSpeed;
+        ms.oy += (ty - ms.oy) * blendSpeed;
+        ms.sx += (tsx - ms.sx) * blendSpeed;
+        ms.sy += (tsy - ms.sy) * blendSpeed;
+        ms.skewX += (tskew - ms.skewX) * blendSpeed;
+        ms.rot += (trot - ms.rot) * blendSpeed;
+      }
+
+      return {
+        frameIndex,
+        ox: fighter._motionState.ox,
+        oy: fighter._motionState.oy,
+        sx: fighter._motionState.sx,
+        sy: fighter._motionState.sy,
+        skewX: fighter._motionState.skewX,
+        rot: fighter._motionState.rot,
+        prevFrame: fighter._motionState.prevFrame,
+        fadeAlpha: fighter._motionState.fadeAlpha,
+        hitstopJitter
+      };
+    }
+
+    /** 고해상도 10동작 스프라이트 기반 인게임 캐릭터 렌더링 */
+    _renderSpriteSheetFighter(ctx, fighter, sheetImg, timeSec, isHitstop) {
+      const anim = fighter.getAnimInfo();
+      const m = this._computeSpriteMotion(fighter, anim, timeSec, isHitstop);
+      const elemTheme = SF.ELEMENT_THEMES[fighter.data.element] || SF.ELEMENT_THEMES.fire;
+
+      const bodyH = (fighter.data.height || 296) * 0.90;
+      const drawH = bodyH * (SHEET_SPEC.CELL_H / SHEET_SPEC.BODY_H);
+      const drawW = drawH * (SHEET_SPEC.CELL_W / SHEET_SPEC.CELL_H);
+      const cellW = sheetImg.width / SHEET_SPEC.FRAMES;
+      const cellH = sheetImg.height;
+      const footOffset = drawH * SHEET_SPEC.FOOT_RATIO;
+
+      // 1) 대시·공격 속성 실루엣 잔상 렌더링
+      for (let i = 0; i < fighter.afterimages.length; i++) {
+        const img = fighter.afterimages[i];
+        const fIdx = typeof img.frameIndex === 'number' ? img.frameIndex : m.frameIndex;
+        ctx.save();
+        ctx.translate(img.x, img.y);
+        ctx.scale(img.facing, 1);
+        this._drawTintedSpriteFrame(ctx, sheetImg, fIdx, drawW, drawH, elemTheme.primary, img.alpha * 0.46);
+        ctx.restore();
+      }
+
+      // 2) 레이지 활성화 오라 (체력 25% 이하)
+      if (fighter.isRageReady() && fighter.state !== 'ko') {
+        ctx.save();
+        const pulse = 0.86 + Math.sin(timeSec * 13) * 0.16;
+        const rg = ctx.createRadialGradient(fighter.x, fighter.y - drawH * 0.46, 16, fighter.x, fighter.y - drawH * 0.46, 152 * pulse);
+        rg.addColorStop(0, elemTheme.primary + '80');
+        rg.addColorStop(0.55, elemTheme.secondary + '2e');
+        rg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = rg;
+        ctx.beginPath();
+        ctx.arc(fighter.x, fighter.y - drawH * 0.46, 152 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 3) 본체 스프라이트 (발바닥 Anchor Y 고정 + 60fps 스쿼시/스트레치/기울기 보간)
+      ctx.save();
+      ctx.translate(fighter.x + m.ox * fighter.facing + m.hitstopJitter, fighter.y + m.oy);
+      ctx.scale(fighter.facing, 1);
+      if (m.rot) ctx.rotate(m.rot);
+      ctx.transform(m.sx, 0, m.skewX, m.sy, 0, 0);
+
+      const filterStr = this._getColorSwapFilter(fighter.colorIndex);
+      if (filterStr !== 'none') ctx.filter = filterStr;
+
+      // 동작 전환 크로스페이드 마이크로 블렌드 (뚝뚝 끊김 방지)
+      if (m.fadeAlpha > 0.02 && m.prevFrame !== m.frameIndex) {
+        ctx.save();
+        ctx.globalAlpha = m.fadeAlpha;
+        ctx.drawImage(sheetImg, m.prevFrame * cellW, 0, cellW, cellH, -drawW * 0.5, -footOffset, drawW, drawH);
+        ctx.restore();
+      }
+
+      // 메인 고화질 프레임 드로우
+      ctx.drawImage(sheetImg, m.frameIndex * cellW, 0, cellW, cellH, -drawW * 0.5, -footOffset, drawW, drawH);
+      ctx.filter = 'none';
+
+      // 피격 히트 플래시 / 슈퍼아머 골드 아머 림라이트
+      if (fighter.flashTimer > 0) {
+        this._drawTintedSpriteFrame(ctx, sheetImg, m.frameIndex, drawW, drawH, '#ffffff', 0.52);
+      } else if (fighter.superArmorFlash > 0 || (fighter.state === 'attack' && fighter.currentMove && fighter.currentMove.superArmor && !fighter.armorConsumed)) {
+        this._drawTintedSpriteFrame(ctx, sheetImg, m.frameIndex, drawW, drawH, '#fde047', 0.34);
+      }
+
+      // 가드 시 에너지 배리어 실드 아크
+      if (fighter.state === 'blockstun') {
+        const gY = fighter.guardIsCrouch ? -drawH * 0.36 : -drawH * 0.56;
+        ctx.save();
+        ctx.strokeStyle = '#7dd3fc';
+        ctx.shadowColor = '#38bdf8';
+        ctx.shadowBlur = 18;
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.arc(44, gY, 54, -0.95, 0.95);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 대기 시 옷자락·속성 기운 미세 흔들림 스파크 (살아있는 호흡감)
+      if (fighter.state === 'idle') {
+        ctx.save();
+        const wispT = timeSec * 4.2;
+        for (let k = 0; k < 3; k++) {
+          const wx = 34 + Math.sin(wispT + k * 2.1) * 26;
+          const wy = -drawH * (0.48 + k * 0.11) - ((timeSec * 46 + k * 28) % 34);
+          const wa = 0.22 + Math.sin(wispT * 1.4 + k) * 0.16;
+          ctx.fillStyle = elemTheme.bright;
+          ctx.globalAlpha = Math.max(0.06, wa);
+          ctx.beginPath();
+          ctx.arc(wx, wy, 2.4 - k * 0.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      ctx.restore();
+
+      // 4) 공격 활성 프레임 시네마틱 속성 궤적 이펙트
+      if (fighter.state === 'attack' && fighter.currentMove && !fighter.currentMove.parry) {
+        const mv = fighter.currentMove;
+        if (fighter.moveFrame >= mv.startup - 1 && fighter.moveFrame <= mv.startup + mv.active + 2) {
+          this._drawSpriteAttackVfx(ctx, fighter, mv, drawH, timeSec);
+        }
+      }
+    }
+
+    /** 고해상도 스프라이트 공격 활성 궤적 이펙트 */
+    _drawSpriteAttackVfx(ctx, fighter, move, drawH, t) {
+      const elem = move.effect && move.effect !== 'none' ? move.effect : fighter.data.element;
+      const theme = SF.ELEMENT_THEMES[elem] || SF.ELEMENT_THEMES.fire;
+      if (!move.heavy && move.effect === 'none') return;
+
+      const isLow = move.pose === 'low_kick' || move.pose === 'sweep';
+      const isHigh = move.pose === 'high_kick' || move.pose === 'uppercut' || move.pose === 'spin_kick2';
+      const oy = fighter.y - (isLow ? drawH * 0.18 : (isHigh ? drawH * 0.66 : drawH * 0.52));
+      const ox = fighter.x + fighter.facing * (move.cutin ? 96 : 74);
+
+      ctx.save();
+      ctx.translate(ox, oy);
+      ctx.scale(fighter.facing, 1);
+      ctx.lineCap = 'round';
+      ctx.shadowColor = theme.primary;
+      ctx.shadowBlur = 22;
+
+      if (elem === 'lightning' || elem === 'cyan') {
+        const bolts = move.heavy ? 4 : 2;
+        for (let b = 0; b < bolts; b++) {
+          const angle = (b - (bolts - 1) / 2) * 0.42 + Math.sin(t * 48 + b * 17) * 0.12;
+          const len = move.heavy ? 104 : 68;
+          ctx.strokeStyle = theme.primary;
+          ctx.lineWidth = move.heavy ? 5.2 : 3.2;
+          ctx.beginPath();
+          ctx.moveTo(-26, (b - 1) * 12);
+          for (let k = 1; k <= 5; k++) {
+            ctx.lineTo(-26 + (len * k / 5) * Math.cos(angle), (b - 1) * 12 + (len * k / 5) * Math.sin(angle) + Math.sin(t * 72 + k * 9 + b) * 13);
+          }
+          ctx.stroke();
+          ctx.strokeStyle = theme.bright;
+          ctx.lineWidth = 1.9;
+          ctx.stroke();
+        }
+      } else {
+        const rad = move.heavy ? 82 : 52;
+        ctx.strokeStyle = theme.primary;
+        ctx.lineWidth = move.heavy ? 16 : 10;
+        ctx.beginPath(); ctx.arc(-34, 8, rad, -1.08, 0.66); ctx.stroke();
+        ctx.strokeStyle = theme.secondary;
+        ctx.lineWidth = move.heavy ? 9 : 5.5;
+        ctx.beginPath(); ctx.arc(-30, 6, rad * 0.94, -0.98, 0.58); ctx.stroke();
+        ctx.strokeStyle = theme.bright;
+        ctx.lineWidth = move.heavy ? 3.5 : 2.0;
+        ctx.beginPath(); ctx.arc(-26, 4, rad * 0.89, -0.88, 0.48); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    /** 인게임 캐릭터 60fps 렌더링 (고화질 10동작 시트 우선, 미생성 캐릭터는 리깅 폴백) */
+    renderFighter(ctx, fighter, timeSec, isHitstop) {
+      const sheetImg = this.assets ? this.assets.requestSheet(fighter.charId, fighter.costumeId) : null;
+      if (sheetImg && sheetImg.width >= SHEET_SPEC.FRAMES * 100) {
+        this._renderSpriteSheetFighter(ctx, fighter, sheetImg, timeSec, isHitstop);
+        return;
+      }
+
       const targetInfo = this._computeTargetPose(fighter, timeSec);
       if (!fighter._rigPose) {
         fighter._rigPose = clonePose(targetInfo.pose);
@@ -432,7 +981,7 @@
         ctx.restore();
       }
 
-      // 3) 풀관절 웹툰 셀-셰이딩 본체 렌더링
+      // 3) 풀관절 웹툰 셀-셰이딩 본체 렌더링 (2~7단계 시트 미생성 캐릭터용 폴백)
       this._drawSkeletalCharacter(ctx, {
         x: fighter.x, y: fighter.y, facing: fighter.facing,
         charId: fighter.charId, costumeId: fighter.costumeId, colorIndex: fighter.colorIndex,
@@ -451,8 +1000,47 @@
       }
     }
 
-    /** 선택 화면 / VS / 결과 화면용 고디테일 캐릭터 프리뷰 */
+    /** 선택 화면 / 타이틀 / VS / 결과 화면용 고화질 캐릭터 프리뷰 (10동작 시트 우선) */
     renderPreviewCharacter(ctx, x, y, scale, facing, charId, costumeId, colorIndex, timeSec, poseName) {
+      const sheetImg = this.assets ? this.assets.requestSheet(charId, costumeId) : null;
+      if (sheetImg && sheetImg.width >= SHEET_SPEC.FRAMES * 100) {
+        const poseToFrame = {
+          idle: 0, walk_f: 1, dash_f: 2, crouch: 3, guard_stand: 4,
+          jab: 5, straight: 5, high_kick: 6, mid_kick: 6,
+          deathfist: 7, overhead_slam: 7, spin_kick2: 7,
+          hitstun: 8, rage_ayeong: 9, rage_taemin: 9, victory: 0
+        };
+        const fIdx = poseToFrame[poseName] !== undefined ? poseToFrame[poseName] : 0;
+        const ch = SF.CHARACTERS[charId] || SF.CHARACTERS.ayeong;
+        const t = timeSec || 0;
+        const breath = Math.sin(t * 4.6);
+
+        let drawH = (ch.height || 296) * 0.90 * (SHEET_SPEC.CELL_H / SHEET_SPEC.BODY_H) * (scale || 1);
+        // 작은 프리뷰 캔버스(선택창·결과창)에서 머리 잘림 방지 자동 스케일 보정
+        if (ctx.canvas && ctx.canvas.height < 360 && drawH > y - 4) {
+          drawH = Math.max(120, y - 6);
+        }
+        const drawW = drawH * (SHEET_SPEC.CELL_W / SHEET_SPEC.CELL_H);
+        const cellW = sheetImg.width / SHEET_SPEC.FRAMES;
+        const cellH = sheetImg.height;
+        const footOffset = drawH * SHEET_SPEC.FOOT_RATIO;
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(facing || 1, 1);
+        const sy = 1 + breath * (poseName === 'idle' || poseName === 'victory' ? 0.022 : 0.012);
+        const sx = 1 - breath * 0.012;
+        const skew = Math.sin(t * 2.3) * 0.014;
+        ctx.transform(sx, 0, skew, sy, 0, 0);
+
+        const filterStr = this._getColorSwapFilter(colorIndex);
+        if (filterStr !== 'none') ctx.filter = filterStr;
+        ctx.drawImage(sheetImg, fIdx * cellW, 0, cellW, cellH, -drawW * 0.5, -footOffset, drawW, drawH);
+        ctx.filter = 'none';
+        ctx.restore();
+        return;
+      }
+
       const key = typeof poseName === 'string' && SKELETON_POSES[poseName] ? poseName : 'idle';
       const p = clonePose(SKELETON_POSES[key]);
       if (key === 'idle') {
@@ -1400,19 +1988,22 @@
       ctx.restore();
     }
 
-    /** 레이지 아츠 풀스크린 컷인 (원화 초상화 실루엣 + 선택 의상·비키니·컬러 대형 일러스트 동시 반영) */
+    /** 레이지 아츠 풀스크린 컷인 (전용 HD 컷인 일러스트 → 의상별 초상화+RAGE 시트 → 폴백 순서) */
     renderRageCutin(ctx, fighter, progress) {
       const W = SF.CONFIG.CANVAS_WIDTH;
       const H = SF.CONFIG.CANVAS_HEIGHT;
       const elemTheme = SF.ELEMENT_THEMES[fighter.data.element] || SF.ELEMENT_THEMES.fire;
+      const cutinImg = this.assets ? this.assets.requestCutin(fighter.charId, fighter.costumeId) : null;
+      const sheetImg = this.assets ? this.assets.requestSheet(fighter.charId, fighter.costumeId) : null;
+      const portImg = this.assets ? this.assets.requestPortrait(fighter.charId, fighter.costumeId) : null;
 
       ctx.save();
-      ctx.fillStyle = 'rgba(4, 6, 14, 0.88)';
+      ctx.fillStyle = 'rgba(4, 6, 14, 0.90)';
       ctx.fillRect(0, 0, W, H);
 
-      const bandTop = H * 0.12;
-      const bandH = H * 0.72;
-      const slideIn = Math.min(1, progress * 4.5);
+      const bandTop = H * 0.10;
+      const bandH = H * 0.76;
+      const slideIn = easeOutCubic(Math.min(1, progress * 4.2));
       const offsetX = (1 - slideIn) * (fighter.slot === 0 ? -380 : 380);
 
       ctx.save();
@@ -1424,44 +2015,82 @@
       ctx.closePath();
       ctx.clip();
 
-      const bg = ctx.createLinearGradient(0, bandTop, W, bandTop + bandH);
-      bg.addColorStop(0, '#090d1a');
-      bg.addColorStop(0.5, elemTheme.secondary);
-      bg.addColorStop(1, elemTheme.primary);
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, bandTop - 40, W, bandH + 80);
-
-      // 스피드 라인
-      ctx.strokeStyle = 'rgba(255,255,255,0.32)';
-      for (let i = 0; i < 28; i++) {
-        const ly = bandTop + ((i * 27 + progress * 540) % bandH);
-        ctx.lineWidth = (i % 3) + 1.5;
-        ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(W, ly - 32); ctx.stroke();
-      }
-
-      // 배경 고해상도 원화 초상화 글로우 레이어
-      const portImg = this.assets ? this.assets.requestPortrait(fighter.charId) : null;
-      if (portImg) {
+      if (cutinImg) {
+        // 전용 1280x720 풀 HD 컷인 일러스트 (예: 아영 컴뱃 비키니 컷인!)
+        const zoom = 1.08 - slideIn * 0.05;
         ctx.save();
-        ctx.globalAlpha = 0.28;
-        const px = fighter.slot === 0 ? 40 + offsetX * 0.4 : W - 520 + offsetX * 0.4;
-        ctx.drawImage(portImg, px, bandTop - 10, 480, 480);
+        ctx.translate(W * 0.5 + offsetX * 0.35, H * 0.5);
+        if (fighter.slot === 1) ctx.scale(-1, 1);
+        ctx.scale(zoom, zoom);
+        const filterStr = this._getColorSwapFilter(fighter.colorIndex);
+        if (filterStr !== 'none') ctx.filter = filterStr;
+        ctx.drawImage(cutinImg, -W * 0.5, -H * 0.5, W, H);
+        ctx.filter = 'none';
         ctx.restore();
-      }
 
-      // 선택된 의상(컴뱃 비키니·도복·드레스·수트·사이버)·컬러가 100% 반영된 대형 필살기 포즈
-      const poseKey = fighter.data.gender === 'female' ? 'rage_ayeong' : 'rage_taemin';
-      this._drawSkeletalCharacter(ctx, {
-        x: (fighter.slot === 0 ? 355 : 925) + offsetX,
-        y: bandTop + bandH + 170,
-        facing: fighter.slot === 0 ? 1 : -1,
-        charId: fighter.charId,
-        costumeId: fighter.costumeId,
-        colorIndex: fighter.colorIndex,
-        pose: SKELETON_POSES[poseKey],
-        timeSec: progress * 4,
-        scale: 2.15
-      });
+        // 텍스트 가독성 확보용 측면 그라데이션 비네트
+        const vig = ctx.createLinearGradient(fighter.slot === 0 ? W * 0.45 : W * 0.55, 0, fighter.slot === 0 ? W : 0, 0);
+        vig.addColorStop(0, 'rgba(4, 6, 14, 0)');
+        vig.addColorStop(1, 'rgba(4, 6, 14, 0.82)');
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, bandTop - 40, W, bandH + 80);
+      } else {
+        const bg = ctx.createLinearGradient(0, bandTop, W, bandTop + bandH);
+        bg.addColorStop(0, '#090d1a');
+        bg.addColorStop(0.5, elemTheme.secondary);
+        bg.addColorStop(1, elemTheme.primary);
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, bandTop - 40, W, bandH + 80);
+
+        // 스피드 라인
+        ctx.strokeStyle = 'rgba(255,255,255,0.32)';
+        for (let i = 0; i < 28; i++) {
+          const ly = bandTop + ((i * 27 + progress * 540) % bandH);
+          ctx.lineWidth = (i % 3) + 1.5;
+          ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(W, ly - 32); ctx.stroke();
+        }
+
+        // 배경 선택 의상 고해상도 초상화 글로우 레이어
+        if (portImg) {
+          ctx.save();
+          ctx.globalAlpha = 0.42;
+          const px = fighter.slot === 0 ? 28 + offsetX * 0.4 : W - 528 + offsetX * 0.4;
+          ctx.drawImage(portImg, px, bandTop - 16, 500, 500);
+          ctx.restore();
+        }
+
+        if (sheetImg && sheetImg.width >= SHEET_SPEC.FRAMES * 100) {
+          // 선택된 의상의 RAGE_ARTS(F9) 고화질 스프라이트 대형 클로즈업!
+          const cellW = sheetImg.width / SHEET_SPEC.FRAMES;
+          const cellH = sheetImg.height;
+          const drawH = 600;
+          const drawW = drawH * (cellW / cellH);
+          const cx = (fighter.slot === 0 ? 370 : 910) + offsetX;
+          const cy = bandTop + bandH + 46;
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale(fighter.slot === 0 ? 1 : -1, 1);
+          const filterStr = this._getColorSwapFilter(fighter.colorIndex);
+          if (filterStr !== 'none') ctx.filter = filterStr;
+          ctx.drawImage(sheetImg, 9 * cellW, 0, cellW, cellH, -drawW * 0.5, -drawH * SHEET_SPEC.FOOT_RATIO, drawW, drawH);
+          ctx.filter = 'none';
+          ctx.restore();
+        } else {
+          // 2~7단계 시트 미생성 캐릭터용 폴백
+          const poseKey = fighter.data.gender === 'female' ? 'rage_ayeong' : 'rage_taemin';
+          this._drawSkeletalCharacter(ctx, {
+            x: (fighter.slot === 0 ? 355 : 925) + offsetX,
+            y: bandTop + bandH + 170,
+            facing: fighter.slot === 0 ? 1 : -1,
+            charId: fighter.charId,
+            costumeId: fighter.costumeId,
+            colorIndex: fighter.colorIndex,
+            pose: SKELETON_POSES[poseKey],
+            timeSec: progress * 4,
+            scale: 2.15
+          });
+        }
+      }
 
       ctx.restore();
 
@@ -1475,31 +2104,31 @@
       ctx.stroke();
       ctx.shadowBlur = 0;
 
-      const textX = fighter.slot === 0 ? 855 : 425;
+      const textX = fighter.slot === 0 ? 890 : 390;
       ctx.textAlign = 'center';
       ctx.fillStyle = '#ffe58f';
       ctx.font = '900 26px "Segoe UI", sans-serif';
-      ctx.fillText('RAGE ART · ULTIMATE', textX, bandTop + 140);
+      ctx.fillText('RAGE ART · ULTIMATE', textX, bandTop + 150);
 
       ctx.fillStyle = '#ffffff';
       ctx.shadowColor = elemTheme.primary;
       ctx.shadowBlur = 28;
       const fontSize = fighter.data.rageName.length > 10 ? 54 : 78;
       ctx.font = `900 ${fontSize}px "Malgun Gothic", sans-serif`;
-      ctx.fillText(fighter.data.rageName, textX, bandTop + 230);
+      ctx.fillText(fighter.data.rageName, textX, bandTop + 240);
 
       ctx.shadowBlur = 0;
       ctx.fillStyle = 'rgba(255,255,255,0.92)';
       ctx.font = '800 21px "Segoe UI", sans-serif';
-      ctx.fillText(fighter.data.rageEnName, textX, bandTop + 286);
+      ctx.fillText(fighter.data.rageEnName, textX, bandTop + 296);
 
       const costumes = SF.getCostumesForChar(fighter.charId);
       const costumeObj = costumes.find((c) => c.id === fighter.costumeId);
-      ctx.fillStyle = 'rgba(0,0,0,0.55)';
-      ctx.fillRect(textX - 165, bandTop + 314, 330, 36);
+      ctx.fillStyle = 'rgba(0,0,0,0.62)';
+      ctx.fillRect(textX - 170, bandTop + 324, 340, 36);
       ctx.fillStyle = elemTheme.bright;
       ctx.font = '700 15px "Malgun Gothic", sans-serif';
-      ctx.fillText(`${fighter.data.name} · ${costumeObj ? costumeObj.name : ''} (${fighter.palette.name})`, textX, bandTop + 337);
+      ctx.fillText(`${fighter.data.name} · ${costumeObj ? costumeObj.name : ''} (${fighter.palette.name})`, textX, bandTop + 347);
 
       ctx.restore();
     }

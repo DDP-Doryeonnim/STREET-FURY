@@ -69,6 +69,8 @@
       // 시각 효과 상태
       this.flashTimer = 0;
       this.superArmorFlash = 0;
+      this.recoilFrames = 0;
+      this.recoilIntensity = 0;
       this.afterimages = [];
       this.lastAttackInfo = null;
     }
@@ -112,6 +114,8 @@
       this.dirHistory = [];
       this.flashTimer = 0;
       this.superArmorFlash = 0;
+      this.recoilFrames = 0;
+      this.recoilIntensity = 0;
       this.afterimages = [];
     }
 
@@ -313,6 +317,7 @@
       if (this.invulnTimer > 0) this.invulnTimer--;
       if (this.flashTimer > 0) this.flashTimer--;
       if (this.superArmorFlash > 0) this.superArmorFlash--;
+      if (this.recoilFrames > 0) this.recoilFrames--;
       if (this.whileStandingTimer > 0) this.whileStandingTimer--;
       if (this.dashWindowTimer > 0) this.dashWindowTimer--;
 
@@ -475,14 +480,17 @@
         });
       }
 
-      // 수동 체인 입력 예약 (전 캐릭터 확장)
+      // 수동 체인 입력 예약 (전 캐릭터 확장 + 아영·태민 콤보 체인 고도화)
       if (allowControl && !this.autoCombo && m.chainTo && m.chainTo.length > 0 && this.moveFrame >= 1) {
         if (m.chainTo.includes('lp_rp') && input.pressed.rp) this.queuedChainMove = 'lp_rp';
         if (m.chainTo.includes('lp_lp') && input.pressed.lp) this.queuedChainMove = 'lp_lp';
         if (m.chainTo.includes('lp_lk') && input.pressed.lk) this.queuedChainMove = 'lp_lk';
+        if (m.chainTo.includes('f_rk1') && input.pressed.rk) this.queuedChainMove = 'f_rk1';
         if (m.chainTo.includes('f_rk2') && input.pressed.rk) this.queuedChainMove = 'f_rk2';
         if (m.chainTo.includes('f_lk_rk') && input.pressed.rk) this.queuedChainMove = 'f_lk_rk';
+        if (m.chainTo.includes('f_rp') && input.pressed.rp) this.queuedChainMove = 'f_rp';
         if (m.chainTo.includes('f_rp2') && input.pressed.rp) this.queuedChainMove = 'f_rp2';
+        if (m.chainTo.includes('f_lprp') && (input.pressed.lprp || (input.pressed.lp && input.rp) || (input.pressed.rp && input.lp))) this.queuedChainMove = 'f_lprp';
         if (m.chainTo.includes('f_rk_lk') && input.pressed.lk) this.queuedChainMove = 'f_rk_lk';
       }
 
@@ -539,6 +547,8 @@
     onAttackConnect(blocked) {
       this.moveHasHit = true;
       this.moveHitCount++;
+      this.recoilFrames = blocked ? 4 : 6;
+      this.recoilIntensity = blocked ? 4 : 6;
 
       if (this.autoCombo) {
         if (blocked) {
@@ -612,6 +622,12 @@
         this.x += this.vx;
         this.vx *= 0.87;
         this._clampStage();
+        if (this.stateFrame % 3 === 0 && this.stateFrame <= 9) {
+          this.afterimages.push({
+            x: this.x, y: this.y, facing: this.facing,
+            pose: this.state, frameIndex: 2, alpha: 0.42
+          });
+        }
         if (this.stateFrame >= 12) {
           this.state = 'idle';
           this.stateFrame = 0;
@@ -771,6 +787,8 @@
         this.stateFrame = 0;
         this.guardIsCrouch = holdingDown;
         this.stunTimer = move.blockstun || 11;
+        this.recoilFrames = 6;
+        this.recoilIntensity = move.heavy ? 10 : 6;
         this.vx = -this.facing * ((move.pushback || 20) * 0.24);
         let chip = 0;
         if (move.chipDamage && this.hp > 1) {
@@ -799,6 +817,8 @@
 
       this.hp = Math.max(0, this.hp - finalDamage);
       this.flashTimer = 7;
+      this.recoilFrames = (move.heavy || isCounter) ? 11 : 7;
+      this.recoilIntensity = (move.heavy || isCounter) ? 15 : 9;
 
       attacker.comboCount++;
       attacker.comboDamage += finalDamage;

@@ -672,6 +672,13 @@
       this.dom.p2CharMeta.textContent = c2.archetype;
       this.dom.p2PaletteName.textContent = pal2.name;
 
+      // 선택 의상 고해상도 스프라이트·초상화·컷인 즉시 프리로드
+      [this.selection.p1, this.selection.p2].forEach((sel) => {
+        this.assets.requestSheet(sel.charId, sel.costumeId);
+        this.assets.requestPortrait(sel.charId, sel.costumeId);
+        this.assets.requestCutin(sel.charId, sel.costumeId);
+      });
+
       // P1 기술표 및 자동 콤보 3슬롯 표기
       const autoHtml = [1, 2, 3].map((slot) => {
         const ac = c1.autoCombos[slot];
@@ -715,7 +722,7 @@
       this.vsReady = true;
     }
 
-    /** HUD 초상화 캔버스에 고해상도 원화 초상화 직접 렌더링 (비동기 로드 완료 시 자동 재드로우) */
+    /** HUD 초상화 캔버스에 선택 의상별 고해상도 원화 초상화 직접 렌더링 (비동기 로드 완료 시 자동 재드로우) */
     _applyHudPortrait(canvasEl, fighter) {
       if (!canvasEl || !fighter) return;
       const drawPort = (img) => {
@@ -724,12 +731,13 @@
         ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
         ctx.drawImage(img, 0, 0, canvasEl.width, canvasEl.height);
       };
-      const cached = this.assets.requestPortrait(fighter.charId);
+      const costumeId = fighter.costumeId || 'default';
+      const cached = this.assets.requestPortrait(fighter.charId, costumeId);
       if (cached) {
         drawPort(cached);
       } else {
-        const url = this.assets.getPortraitUrl(fighter.charId);
-        this.assets.ensureImage(`portrait:${fighter.charId}`, url).then((img) => drawPort(img));
+        const url = this.assets.getPortraitUrl(fighter.charId, costumeId);
+        this.assets.ensureImage(`portrait:${fighter.charId}:${costumeId}`, url).then((img) => drawPort(img));
       }
     }
 
@@ -1333,9 +1341,10 @@
       // 1) 스테이지 + 바닥 반사광 + 그림자
       this.renderer.renderStage(ctx, this.stageId, this.timeSec, this.fighters);
 
-      // 2) 캐릭터 (공격 중인 캐릭터가 앞 레이어에 그려지도록 정렬)
+      // 2) 캐릭터 (공격 중인 캐릭터가 앞 레이어에 그려지도록 정렬, 50ms 히트스톱 진동 연동)
       const order = this.fighters[0].state === 'attack' ? [this.fighters[1], this.fighters[0]] : [this.fighters[0], this.fighters[1]];
-      order.forEach((f) => this.renderer.renderFighter(ctx, f, this.timeSec));
+      const isHitstop = this.hitstopFrames > 0;
+      order.forEach((f) => this.renderer.renderFighter(ctx, f, this.timeSec, isHitstop));
 
       // 3) 파티클 및 판정 콜아웃
       this.particles.render(ctx);

@@ -19,6 +19,7 @@
 
     spawnHitEffect(x, y, element, heavy, blocked) {
       const count = blocked ? 10 : (heavy ? 26 : 14);
+      const theme = SF.ELEMENT_THEMES[element] || null;
       for (let i = 0; i < count; i++) {
         const angle = Math.random() * Math.PI * 2;
         const speed = (blocked ? 2.5 : (heavy ? 5.5 : 3.8)) + Math.random() * 6.5;
@@ -26,19 +27,16 @@
         let kind = 'spark';
         if (blocked) {
           color = i % 2 === 0 ? '#7dd3fc' : '#e0f2fe';
-        } else if (element === 'fire') {
-          color = i % 3 === 0 ? '#fff099' : (i % 2 === 0 ? '#ff6b2b' : '#ff2244');
-          kind = 'fire';
-        } else if (element === 'lightning') {
-          color = i % 3 === 0 ? '#ffffff' : (i % 2 === 0 ? '#38d9ff' : '#2563eb');
-          kind = 'lightning';
+        } else if (theme) {
+          color = i % 3 === 0 ? theme.bright : (i % 2 === 0 ? theme.primary : theme.secondary);
+          kind = (element === 'lightning' || element === 'cyan') ? 'lightning' : 'fire';
         } else {
           color = i % 2 === 0 ? '#ffe58f' : '#ffffff';
         }
         this.particles.push({
           x, y,
           vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - (kind === 'fire' ? 1.8 : 0),
+          vy: Math.sin(angle) * speed - (kind === 'fire' ? 1.6 : 0),
           size: (heavy ? 5.5 : 3.5) + Math.random() * 5,
           life: 14 + Math.floor(Math.random() * 14),
           maxLife: 28,
@@ -53,7 +51,7 @@
         size: blocked ? 18 : (heavy ? 28 : 20),
         grow: blocked ? 5 : (heavy ? 9 : 6),
         life: 11, maxLife: 11,
-        color: blocked ? '#7dd3fc' : (element === 'fire' ? '#ff6b2b' : (element === 'lightning' ? '#38d9ff' : '#ffe58f')),
+        color: blocked ? '#7dd3fc' : (theme ? theme.primary : '#ffe58f'),
         kind: 'ring'
       });
     }
@@ -190,9 +188,10 @@
       this.difficulty = 'normal';
 
       this.selection = {
-        p1: { charId: 'ayeong', costumeId: 'street', colorIndex: 0 },
-        p2: { charId: 'taemin', costumeId: 'street', colorIndex: 0 }
+        p1: { charId: 'ayeong', costumeId: 'default', colorIndex: 0 },
+        p2: { charId: 'taemin', costumeId: 'default', colorIndex: 0 }
       };
+      this.arcadeStageIndex = 0;
 
       // 매치 런타임 상태
       this.fighters = [null, null];
@@ -248,6 +247,10 @@
         selectModeLabel: document.getElementById('select-mode-label'),
         p1PreviewCanvas: document.getElementById('p1-preview-canvas'),
         p2PreviewCanvas: document.getElementById('p2-preview-canvas'),
+        p1RosterGrid: document.getElementById('p1-roster-grid'),
+        p2RosterGrid: document.getElementById('p2-roster-grid'),
+        p1CostumeRow: document.getElementById('p1-costume-row'),
+        p2CostumeRow: document.getElementById('p2-costume-row'),
         p1CharName: document.getElementById('p1-select-name'),
         p1CharMeta: document.getElementById('p1-select-meta'),
         p2CharName: document.getElementById('p2-select-name'),
@@ -297,6 +300,7 @@
         resultSubtitle: document.getElementById('result-subtitle'),
         resultStats: document.getElementById('result-stats'),
         resultCanvas: document.getElementById('result-canvas'),
+        btnResultNext: document.getElementById('btn-result-next'),
         // 설정/일시정지 모달
         settingsModal: document.getElementById('modal-settings'),
         pauseActions: document.getElementById('pause-extra-actions'),
@@ -363,35 +367,9 @@
         this.openSettingsModal();
       });
 
-      // 선택 화면 - P1 / P2 캐릭터·의상·컬러·스테이지·난이도
-      document.querySelectorAll('[data-p1-char]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          this.audio.playSfx('ui_move');
-          this.selection.p1.charId = btn.getAttribute('data-p1-char');
-          this._refreshSelectScreen();
-        });
-      });
-      document.querySelectorAll('[data-p2-char]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          this.audio.playSfx('ui_move');
-          this.selection.p2.charId = btn.getAttribute('data-p2-char');
-          this._refreshSelectScreen();
-        });
-      });
-      document.querySelectorAll('[data-p1-costume]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          this.audio.playSfx('ui_move');
-          this.selection.p1.costumeId = btn.getAttribute('data-p1-costume');
-          this._refreshSelectScreen();
-        });
-      });
-      document.querySelectorAll('[data-p2-costume]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          this.audio.playSfx('ui_move');
-          this.selection.p2.costumeId = btn.getAttribute('data-p2-costume');
-          this._refreshSelectScreen();
-        });
-      });
+      // 8인 초상화 그리드 생성 및 선택 바인딩
+      this._buildRosterGrids();
+
       document.querySelectorAll('[data-p1-color]').forEach((btn) => {
         btn.addEventListener('click', () => {
           this.audio.playSfx('ui_move');
@@ -459,7 +437,11 @@
         }
       });
 
-      // 결과창 버튼
+      // 결과창 버튼 (아케이드 다음 로스터 상대 포함)
+      click('btn-result-next', () => {
+        this.audio.playSfx('ui_confirm');
+        this.startNextArcadeOpponent();
+      });
       click('btn-result-rematch', () => {
         this.audio.playSfx('ui_confirm');
         this.startVsSequence();
@@ -592,10 +574,67 @@
       }
     }
 
-    /** 선택 화면 버튼 하이라이트, 컬러 스와치, 기술표 갱신 */
+    /** 8인 초상화 그리드 생성 (여성 4인 윗줄 / 남성 4인 아랫줄) */
+    _buildRosterGrids() {
+      const renderGrid = (container, slotKey) => {
+        if (!container) return;
+        container.innerHTML = SF.ROSTER_ORDER.map((id) => {
+          const ch = SF.CHARACTERS[id];
+          const portUrl = this.assets.getPortraitUrl(id, 'default');
+          return `<button type="button" class="roster-card ${ch.gender}" data-${slotKey}-char="${id}">
+            <img src="${portUrl}" alt="${ch.name}" />
+            <span>${ch.name}</span>
+          </button>`;
+        }).join('');
+
+        if (container.querySelectorAll) {
+          container.querySelectorAll(`[data-${slotKey}-char]`).forEach((btn) => {
+            btn.addEventListener('click', () => {
+              this.audio.playSfx('ui_move');
+              const charId = btn.getAttribute(`data-${slotKey}-char`);
+              this.selection[slotKey].charId = charId;
+              this.selection[slotKey].costumeId = SF.normalizeCostumeId(charId, this.selection[slotKey].costumeId);
+              this._refreshSelectScreen();
+            });
+          });
+        }
+      };
+
+      renderGrid(this.dom.p1RosterGrid, 'p1');
+      renderGrid(this.dom.p2RosterGrid, 'p2');
+    }
+
+    /** 성별별 의상 4종 동적 버튼 생성 (여성: 컴뱃 비키니 포함, 남성: 사이버 포함) */
+    _renderCostumeRow(container, slotKey) {
+      if (!container) return;
+      const sel = this.selection[slotKey];
+      sel.costumeId = SF.normalizeCostumeId(sel.charId, sel.costumeId);
+      const list = SF.getCostumesForChar(sel.charId);
+
+      container.innerHTML = list.map((c) => {
+        const extraCls = c.id === 'bikini' ? ' bikini-chip' : '';
+        const activeCls = c.id === sel.costumeId ? ' active' : '';
+        return `<button type="button" class="chip-btn${extraCls}${activeCls}" data-${slotKey}-costume="${c.id}" title="${c.desc}">${c.name}</button>`;
+      }).join('');
+
+      if (container.querySelectorAll) {
+        container.querySelectorAll(`[data-${slotKey}-costume]`).forEach((btn) => {
+          btn.addEventListener('click', () => {
+            this.audio.playSfx('ui_move');
+            sel.costumeId = btn.getAttribute(`data-${slotKey}-costume`);
+            this._refreshSelectScreen();
+          });
+        });
+      }
+    }
+
+    /** 선택 화면 버튼 하이라이트, 성별 의상 4종, 컬러 스와치, 기술표 갱신 */
     _refreshSelectScreen() {
-      this.dom.selectModeLabel.textContent = this.mode === 'training' ? 'TRAINING MODE · 연습 설정' : 'ARCADE MODE · 대전 설정';
+      this.dom.selectModeLabel.textContent = this.mode === 'training' ? 'TRAINING MODE · 8인 연습 설정' : 'ARCADE MODE · 8인 대전 설정';
       this.dom.difficultyRow.classList.toggle('hidden', this.mode === 'training');
+
+      this._renderCostumeRow(this.dom.p1CostumeRow, 'p1');
+      this._renderCostumeRow(this.dom.p2CostumeRow, 'p2');
 
       const updateActive = (selector, attr, val) => {
         document.querySelectorAll(selector).forEach((el) => {
@@ -605,14 +644,11 @@
 
       updateActive('[data-p1-char]', 'data-p1-char', this.selection.p1.charId);
       updateActive('[data-p2-char]', 'data-p2-char', this.selection.p2.charId);
-      updateActive('[data-p1-costume]', 'data-p1-costume', this.selection.p1.costumeId);
-      updateActive('[data-p2-costume]', 'data-p2-costume', this.selection.p2.costumeId);
       updateActive('[data-p1-color]', 'data-p1-color', this.selection.p1.colorIndex);
       updateActive('[data-p2-color]', 'data-p2-color', this.selection.p2.colorIndex);
       updateActive('[data-stage]', 'data-stage', this.stageId);
       updateActive('[data-diff]', 'data-diff', this.difficulty);
 
-      // 컬러 스와치 색상 실시간 반영
       [0, 1, 2, 3].forEach((idx) => {
         const pal1 = SF.getPalette(this.selection.p1.charId, this.selection.p1.costumeId, idx);
         const btn1 = document.querySelector(`[data-p1-color="${idx}"]`);
@@ -647,25 +683,53 @@
       this.dom.moveListBox.innerHTML = `<div class="auto-combo-strip">${autoHtml}</div><div class="move-grid">${movesHtml}</div>`;
     }
 
+    /** 아케이드 모드 다음 스테이지: 8인 로스터 중 새로운 CPU 상대·의상·스테이지 진행 */
+    startNextArcadeOpponent() {
+      const pool = SF.ROSTER_ORDER.filter((id) => id !== this.selection.p1.charId && id !== this.selection.p2.charId);
+      const nextCharId = pool[Math.floor(Math.random() * pool.length)] || SF.ROSTER_ORDER[(++this.arcadeStageIndex) % SF.ROSTER_ORDER.length];
+      const costumes = SF.getCostumesForChar(nextCharId);
+      const nextCostume = costumes[Math.floor(Math.random() * costumes.length)].id;
+      const nextColor = Math.floor(Math.random() * 4);
+      this.selection.p2 = { charId: nextCharId, costumeId: nextCostume, colorIndex: nextColor };
+      this.stageId = this.stageId === 'neon_street' ? 'dojo' : 'neon_street';
+      this.startVsSequence();
+    }
+
     /** VS 컷인 시작 및 선택 의상 2벌 + 스테이지 1종 프리로딩 */
     async startVsSequence() {
       this.showScreen('vs');
-      this.vsTimer = 115; // 약 1.9초
+      this.vsTimer = 115;
       this.vsReady = false;
 
       const c1 = SF.CHARACTERS[this.selection.p1.charId];
       const c2 = SF.CHARACTERS[this.selection.p2.charId];
-      const cost1 = SF.COSTUMES.find((c) => c.id === this.selection.p1.costumeId);
-      const cost2 = SF.COSTUMES.find((c) => c.id === this.selection.p2.costumeId);
+      const cost1 = SF.getCostumesForChar(c1.id).find((c) => c.id === this.selection.p1.costumeId);
+      const cost2 = SF.getCostumesForChar(c2.id).find((c) => c.id === this.selection.p2.costumeId);
       const stage = SF.STAGES[this.stageId];
 
-      this.dom.vsP1Label.innerHTML = `<strong>${c1.name}</strong><span>${cost1 ? cost1.name : ''} · ${SF.getPalette(this.selection.p1.charId, this.selection.p1.costumeId, this.selection.p1.colorIndex).name}</span>`;
-      this.dom.vsP2Label.innerHTML = `<strong>${c2.name}</strong><span>${cost2 ? cost2.name : ''} · ${SF.getPalette(this.selection.p2.charId, this.selection.p2.costumeId, this.selection.p2.colorIndex).name}</span>`;
+      this.dom.vsP1Label.innerHTML = `<strong>${c1.name}</strong><span>${cost1 ? cost1.name : ''} · ${SF.getPalette(c1.id, this.selection.p1.costumeId, this.selection.p1.colorIndex).name}</span>`;
+      this.dom.vsP2Label.innerHTML = `<strong>${c2.name}</strong><span>${cost2 ? cost2.name : ''} · ${SF.getPalette(c2.id, this.selection.p2.costumeId, this.selection.p2.colorIndex).name}</span>`;
       this.dom.vsStageLabel.textContent = `${stage.name} · ${this.mode === 'training' ? 'TRAINING' : SF.AI_DIFFICULTIES[this.difficulty].name}`;
 
-      // 선택된 의상 2벌 + 스테이지 1종만 메모리 프리로딩
       await this.assets.preloadMatch(this.selection.p1, this.selection.p2, this.stageId);
       this.vsReady = true;
+    }
+
+    /** HUD 초상화 캔버스에 합성 의상(비키니 포함) 및 컬러 스왑 직접 렌더링 (file:// & https:// 100% 호환) */
+    _applyHudPortrait(canvasEl, fighter) {
+      if (!canvasEl || !fighter) return;
+      const ctx = canvasEl.getContext ? canvasEl.getContext('2d') : null;
+      if (!ctx) return;
+      ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
+      const styled = this.assets.requestPortrait(fighter.charId, fighter.costumeId);
+      if (styled) {
+        ctx.save();
+        const cf = SF.getColorFilter(fighter.charId, fighter.costumeId, fighter.colorIndex);
+        if (cf && cf !== 'none') ctx.filter = cf;
+        ctx.drawImage(styled, 0, 0, canvasEl.width, canvasEl.height);
+        ctx.filter = 'none';
+        ctx.restore();
+      }
     }
 
     /** 매치 실제 시작 */
@@ -686,14 +750,8 @@
 
       this.dom.p1NameHud.textContent = `${this.fighters[0].data.enName} (${this.fighters[0].data.name})`;
       this.dom.p2NameHud.textContent = `${this.fighters[1].data.enName} ${this.mode === 'training' ? '(DUMMY)' : '(CPU)'}`;
-      if (this.dom.p1Portrait) {
-        this.dom.p1Portrait.src = this.assets.getPortraitUrl(this.fighters[0].charId, this.fighters[0].costumeId);
-        this.dom.p1Portrait.style.filter = SF.getColorFilter(this.fighters[0].charId, this.fighters[0].costumeId, this.fighters[0].colorIndex);
-      }
-      if (this.dom.p2Portrait) {
-        this.dom.p2Portrait.src = this.assets.getPortraitUrl(this.fighters[1].charId, this.fighters[1].costumeId);
-        this.dom.p2Portrait.style.filter = SF.getColorFilter(this.fighters[1].charId, this.fighters[1].costumeId, this.fighters[1].colorIndex);
-      }
+      this._applyHudPortrait(this.dom.p1Portrait, this.fighters[0]);
+      this._applyHudPortrait(this.dom.p2Portrait, this.fighters[1]);
       this.dom.trainingPanel.classList.toggle('hidden', this.mode !== 'training');
       this._syncTrainingButtons();
 
@@ -942,11 +1000,33 @@
       const outcome = defender.receiveAttack(attacker, move, defenderInput);
       if (outcome.result === 'whiff') return;
 
-      const blocked = outcome.result === 'block';
-      attacker.onAttackConnect(blocked);
-
       const hitX = (Math.max(hitbox.x, hurtbox.x) + Math.min(hitbox.x + hitbox.w, hurtbox.x + hurtbox.w)) * 0.5;
       const hitY = (Math.max(hitbox.y, hurtbox.y) + Math.min(hitbox.y + hitbox.h, hurtbox.y + hurtbox.h)) * 0.5;
+
+      // 하린 반격 당랑수(Parry) 성공 처리
+      if (outcome.result === 'parried') {
+        attacker.onAttackConnect(true);
+        attacker.currentMove = null;
+        attacker.autoCombo = null;
+        attacker.state = 'hitstun';
+        attacker.stateFrame = 0;
+        attacker.stunTimer = 28;
+        attacker.vx = -attacker.facing * 8;
+        const pDmg = outcome.parryDmg || 110;
+        attacker.hp = Math.max(this.mode === 'training' ? 1 : 0, attacker.hp - pDmg);
+        defender.comboCount++;
+        defender.comboDamage += pDmg;
+        defender.comboTimer = 95;
+        this.hitstopFrames = SF.CONFIG.HITSTOP_COUNTER;
+        this.shakeMag = 12;
+        this.audio.playSfx('counter');
+        this.particles.spawnHitEffect(hitX, hitY, defender.data.element, true, false);
+        this.particles.spawnCallout(defender.x, defender.y - 175, 'PARRY COUNTER!', '#fde047');
+        return;
+      }
+
+      const blocked = outcome.result === 'block';
+      attacker.onAttackConnect(blocked);
 
       // 트레이닝 마지막 기술 정보 갱신
       if (attacker.slot === 0) {
@@ -997,6 +1077,12 @@
       }
       if (outcome.superArmor) {
         this.particles.spawnCallout(defender.x, defender.y - 165, 'SUPER ARMOR', '#ffd166');
+      }
+      if (outcome.behindWarp) {
+        this.particles.spawnCallout(attacker.x, attacker.y - 175, 'SHADOW WARP!', '#c084fc');
+      }
+      if (outcome.isThrow) {
+        this.particles.spawnCallout(defender.x, defender.y - 165, 'THROW!', '#fb923c');
       }
 
       // 트레이닝 모드에서는 체력이 1 밑으로 떨어지지 않고 회복 대기
@@ -1101,6 +1187,9 @@
         <div class="stat-pill"><span>최고 연승</span><strong>${this.settings.bestWinStreak} 연승</strong></div>
       `;
 
+      if (this.dom.btnResultNext) {
+        this.dom.btnResultNext.classList.toggle('hidden', this.mode !== 'arcade');
+      }
       this.showScreen('result');
     }
 
@@ -1205,8 +1294,8 @@
         this.renderer.renderStage(ctx, this.stageId, this.timeSec, null);
         // 타이틀 배경에 아영 vs 태민 고화질 일러스트 대결 구도
         if (this.screen === 'title') {
-          this.renderer.renderPreviewCharacter(ctx, 325, SF.CONFIG.GROUND_Y + 8, 1.24, 1, 'ayeong', 'street', 0, this.timeSec, 'high_kick');
-          this.renderer.renderPreviewCharacter(ctx, 955, SF.CONFIG.GROUND_Y + 8, 1.24, -1, 'taemin', 'street', 0, this.timeSec, 'deathfist');
+          this.renderer.renderPreviewCharacter(ctx, 325, SF.CONFIG.GROUND_Y + 8, 1.24, 1, 'ayeong', 'default', 0, this.timeSec, 6);
+          this.renderer.renderPreviewCharacter(ctx, 955, SF.CONFIG.GROUND_Y + 8, 1.24, -1, 'taemin', 'default', 0, this.timeSec, 6);
         }
         if (this.screen === 'select') {
           this._renderSelectPreviews();
@@ -1295,7 +1384,7 @@
         bg.addColorStop(1, 'rgba(0,0,0,0)');
         c.fillStyle = bg;
         c.fillRect(0, 0, canvas.width, canvas.height);
-        this.renderer.renderPreviewCharacter(c, canvas.width / 2, canvas.height - 6, 0.72, facing, sel.charId, sel.costumeId, sel.colorIndex, this.timeSec, 'idle');
+        this.renderer.renderPreviewCharacter(c, canvas.width / 2, canvas.height - 6, 0.72, facing, sel.charId, sel.costumeId, sel.colorIndex, this.timeSec, 0);
       };
       drawPreview(this.dom.p1PreviewCanvas, this.selection.p1, 1);
       drawPreview(this.dom.p2PreviewCanvas, this.selection.p2, -1);
@@ -1315,8 +1404,8 @@
       c.fillStyle = pal2.primary + '55';
       c.beginPath(); c.moveTo(canvas.width * 0.56, 0); c.lineTo(canvas.width, 0); c.lineTo(canvas.width, canvas.height); c.lineTo(canvas.width * 0.46, canvas.height); c.closePath(); c.fill();
 
-      this.renderer.renderPreviewCharacter(c, canvas.width * 0.27, canvas.height - 32, 1.52, 1, this.selection.p1.charId, this.selection.p1.costumeId, this.selection.p1.colorIndex, this.timeSec, 'straight');
-      this.renderer.renderPreviewCharacter(c, canvas.width * 0.73, canvas.height - 32, 1.52, -1, this.selection.p2.charId, this.selection.p2.costumeId, this.selection.p2.colorIndex, this.timeSec, 'deathfist');
+      this.renderer.renderPreviewCharacter(c, canvas.width * 0.27, canvas.height - 32, 1.52, 1, this.selection.p1.charId, this.selection.p1.costumeId, this.selection.p1.colorIndex, this.timeSec, 6);
+      this.renderer.renderPreviewCharacter(c, canvas.width * 0.73, canvas.height - 32, 1.52, -1, this.selection.p2.charId, this.selection.p2.costumeId, this.selection.p2.colorIndex, this.timeSec, 6);
     }
 
     _renderResultPreview() {
@@ -1325,7 +1414,7 @@
       const c = canvas.getContext('2d');
       c.clearRect(0, 0, canvas.width, canvas.height);
       const winner = this.roundsWon[0] >= this.roundsWon[1] ? this.fighters[0] : this.fighters[1];
-      this.renderer.renderPreviewCharacter(c, canvas.width / 2, canvas.height - 6, 0.78, 1, winner.charId, winner.costumeId, winner.colorIndex, this.timeSec, 'victory');
+      this.renderer.renderPreviewCharacter(c, canvas.width / 2, canvas.height - 6, 0.78, 1, winner.charId, winner.costumeId, winner.colorIndex, this.timeSec, 0);
     }
   }
 

@@ -191,16 +191,14 @@
         }
         this._applyMovementIntent(frame, forwardKey, backKey);
       } else if (dist > 148) {
-        // 중거리: 간 보기 / 전진 강타 / 접근
+        // 중거리: 8인 캐릭터별 주력 전진기 / 접근
         const roll = Math.random();
+        const m = self.data.moves;
         if (roll < p.aggression * 0.45) {
-          if (self.charId === 'ayeong') {
-            frame[forwardKey] = true;
-            frame.rk = true; // 회전 나래차기
-          } else {
-            frame[forwardKey] = true;
-            frame.rp = true; // 전진 강타
-          }
+          if (m.f_rk1) { frame[forwardKey] = true; frame.rk = true; }
+          else if (m.f_lk1) { frame[forwardKey] = true; frame.lk = true; }
+          else if (m.f_rp1 || m.f_rp) { frame[forwardKey] = true; frame.rp = true; }
+          else { frame[forwardKey] = true; frame.lprp = true; }
         } else if (roll < 0.8) {
           this.currentIntent = 'approach';
           this.intentTimer = 12;
@@ -211,33 +209,33 @@
           this._applyMovementIntent(frame, forwardKey, backKey);
         }
       } else {
-        // 근거리: 상/중/하단 심리전 + 난이도별 자동 콤보 빈도 차등
+        // 근거리: 상/중/하단 심리전 + 난이도별 자동 콤보 및 특수기(잡기·반격) 활용
         const roll = Math.random();
+        const m = self.data.moves;
         if (roll < p.autoComboFollow * 0.34) {
-          // 띄우기 기반 자동 콤보 C1
           frame.c1 = true;
         } else if (roll < p.autoComboFollow * 0.56) {
-          // 하단 기습 자동 콤보 C2
           frame.c2 = true;
         } else if (roll < p.autoComboFollow * 0.72) {
-          // 가드 압박 자동 콤보 C3
           frame.c3 = true;
-        } else if (roll < 0.84) {
-          // 단발 하단/중단 심리
-          if (Math.random() < 0.5) {
+        } else if (roll < 0.82) {
+          if (Math.random() < 0.55) {
             frame.down = true;
-            if (self.charId === 'ayeong') frame.lk = true;
+            if (m.d_lk) frame.lk = true;
             else frame.rk = true;
+          } else if ((m.f_lprp && m.f_lprp.isThrow) || (m.qcf_lprp && m.qcf_lprp.isThrow)) {
+            frame[forwardKey] = true;
+            frame.lprp = true;
           } else {
             frame.lp = true;
           }
         } else if (roll < 0.93) {
-          // 단발 어퍼(띄우기)
+          // 캐릭터별 단발 띄우기(↘+RP 또는 ↘+RK)
           frame.down = true;
           frame[forwardKey] = true;
-          frame.rp = true;
+          if (m.df_rk && !m.df_rp) frame.rk = true;
+          else frame.rp = true;
         } else {
-          // 잠시 백스텝 간격 조절
           this.currentIntent = 'retreat';
           this.intentTimer = 10;
           this._applyMovementIntent(frame, forwardKey, backKey);

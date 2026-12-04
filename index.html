@@ -19,7 +19,7 @@
       <div class="title-content">
         <div class="title-eyebrow">2.5D ARCADE FIGHTING ENGINE</div>
         <h1 class="game-logo">STREET <span>FURY</span></h1>
-        <p class="title-sub">화염의 아영 vs 뇌전의 태민 · 상·중·하단 심리전 &amp; 공중 바운드 액션</p>
+        <p class="title-sub">8인 격투가 올스타 · 10동작 60fps 액션 · 상·중·하단 심리전 &amp; 공중 바운드</p>
 
         <div class="streak-banner">
           <span>최고 연승 기록</span>
@@ -57,29 +57,21 @@
             </div>
             <div class="char-title-block">
               <strong id="p1-select-name">아영 (A-YEONG)</strong>
-              <small id="p1-select-meta">스피드 · 연속 킥 · 화염 러시형</small>
+              <small id="p1-select-meta">화염 속성 · 스피드 · 연속 킥 러시형</small>
             </div>
 
             <div class="opt-group">
-              <span class="opt-label">캐릭터</span>
-              <div class="chip-row">
-                <button type="button" class="chip-btn active" data-p1-char="ayeong">아영 (화염)</button>
-                <button type="button" class="chip-btn" data-p1-char="taemin">태민 (전격)</button>
-              </div>
+              <span class="opt-label">여성 4인 · 남성 4인 선택 (P1)</span>
+              <div id="p1-roster-grid" class="roster-grid"></div>
             </div>
 
             <div class="opt-group">
-              <span class="opt-label">의상 (4종)</span>
-              <div class="chip-row four">
-                <button type="button" class="chip-btn active" data-p1-costume="street">스트리트</button>
-                <button type="button" class="chip-btn" data-p1-costume="dobok">도복</button>
-                <button type="button" class="chip-btn" data-p1-costume="suit">수트</button>
-                <button type="button" class="chip-btn" data-p1-costume="cyber">사이버</button>
-              </div>
+              <span class="opt-label">의상 (4종 · 여성 컴뱃 비키니 지원)</span>
+              <div id="p1-costume-row" class="chip-row four"></div>
             </div>
 
             <div class="opt-group">
-              <span class="opt-label">컬러 스왑: <em id="p1-palette-name">홍련 레드</em></span>
+              <span class="opt-label">컬러 스왑: <em id="p1-palette-name">오리지널</em></span>
               <div class="swatch-row">
                 <button type="button" class="swatch-btn active" data-p1-color="0" aria-label="P1 컬러 1"></button>
                 <button type="button" class="swatch-btn" data-p1-color="1" aria-label="P1 컬러 2"></button>
@@ -122,29 +114,21 @@
             </div>
             <div class="char-title-block">
               <strong id="p2-select-name">태민 (TAE-MIN)</strong>
-              <small id="p2-select-meta">묵직한 권격 · 푸른 전격 파워</small>
+              <small id="p2-select-meta">푸른 전격 · 정통 권격 · 카운터 올라운더</small>
             </div>
 
             <div class="opt-group">
-              <span class="opt-label">상대 캐릭터</span>
-              <div class="chip-row">
-                <button type="button" class="chip-btn" data-p2-char="ayeong">아영 (화염)</button>
-                <button type="button" class="chip-btn active" data-p2-char="taemin">태민 (전격)</button>
-              </div>
+              <span class="opt-label">상대 캐릭터 선택 (CPU · 아케이드 랜덤 진행 가능)</span>
+              <div id="p2-roster-grid" class="roster-grid"></div>
             </div>
 
             <div class="opt-group">
               <span class="opt-label">상대 의상 (4종)</span>
-              <div class="chip-row four">
-                <button type="button" class="chip-btn active" data-p2-costume="street">스트리트</button>
-                <button type="button" class="chip-btn" data-p2-costume="dobok">도복</button>
-                <button type="button" class="chip-btn" data-p2-costume="suit">수트</button>
-                <button type="button" class="chip-btn" data-p2-costume="cyber">사이버</button>
-              </div>
+              <div id="p2-costume-row" class="chip-row four"></div>
             </div>
 
             <div class="opt-group">
-              <span class="opt-label">컬러 스왑: <em id="p2-palette-name">뇌전 블루</em></span>
+              <span class="opt-label">컬러 스왑: <em id="p2-palette-name">오리지널</em></span>
               <div class="swatch-row">
                 <button type="button" class="swatch-btn active" data-p2-color="0" aria-label="P2 컬러 1"></button>
                 <button type="button" class="swatch-btn" data-p2-color="1" aria-label="P2 컬러 2"></button>
@@ -179,7 +163,7 @@
         <!-- P1 초상화 + 체력바 -->
         <div class="hud-player-unit p1">
           <div class="portrait-hex p1">
-            <img id="hud-p1-portrait" src="./assets/characters/ayeong_street_portrait.png" alt="P1 Portrait" />
+            <canvas id="hud-p1-portrait" width="128" height="128" aria-label="P1 Portrait"></canvas>
           </div>
           <div class="hud-side p1">
             <div class="hp-track">
@@ -217,7 +201,7 @@
             </div>
           </div>
           <div class="portrait-hex p2">
-            <img id="hud-p2-portrait" src="./assets/characters/taemin_street_portrait.png" alt="P2 Portrait" />
+            <canvas id="hud-p2-portrait" width="128" height="128" aria-label="P2 Portrait"></canvas>
           </div>
         </div>
       </div>
@@ -299,8 +283,9 @@
         <p id="result-subtitle" class="result-subtitle"></p>
         <div id="result-stats" class="result-stats"></div>
         <div class="result-actions">
-          <button id="btn-result-rematch" class="btn-primary" type="button">재대결 (REMATCH)</button>
-          <button id="btn-result-select" class="btn-secondary" type="button">캐릭터 선택</button>
+          <button id="btn-result-next" class="btn-primary" type="button">다음 아케이드 상대 (NEXT STAGE)</button>
+          <button id="btn-result-rematch" class="btn-secondary" type="button">재대결 (REMATCH)</button>
+          <button id="btn-result-select" class="btn-ghost" type="button">캐릭터 선택</button>
           <button id="btn-result-title" class="btn-ghost" type="button">타이틀로</button>
         </div>
       </div>

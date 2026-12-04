@@ -1,5 +1,5 @@
 /* ==========================================================================
- * STREET FURY - 캐릭터 상태 머신, 전투 판정, 공중 물리, 자동 콤보 엔진
+ * STREET FURY - 8인 캐릭터 상태 머신, 10동작 애니메이션, 특수 기믹(잡기·반격·아머), 자동 콤보
  * ========================================================================== */
 (function (global) {
   'use strict';
@@ -9,8 +9,8 @@
   class Fighter {
     constructor(options) {
       this.slot = options.slot; // 0 = P1, 1 = P2(CPU)
-      this.charId = options.charId || 'ayeong';
-      this.costumeId = options.costumeId || 'street';
+      this.charId = options.charId in SF.CHARACTERS ? options.charId : 'ayeong';
+      this.costumeId = SF.normalizeCostumeId(this.charId, options.costumeId || 'default');
       this.colorIndex = options.colorIndex || 0;
       this.data = SF.CHARACTERS[this.charId];
       this.palette = SF.getPalette(this.charId, this.costumeId, this.colorIndex);
@@ -25,7 +25,7 @@
       // 체력 및 상태
       this.maxHp = SF.CONFIG.MAX_HP;
       this.hp = this.maxHp;
-      this.displayHp = this.maxHp; // HUD 지연 레드 게이지
+      this.displayHp = this.maxHp;
       this.rageUsed = false;
 
       // 상태 머신
@@ -35,7 +35,8 @@
       this.invulnTimer = 0;
       this.whileStandingTimer = 0;
       this.dashWindowTimer = 0;
-      this.dashDir = 0; // 1 = forward, -1 = back
+      this.dashDir = 0;
+      this.guardIsCrouch = false;
 
       // 공격 상태
       this.currentMove = null;
@@ -44,22 +45,23 @@
       this.moveHitCount = 0;
       this.moveIsAuto = false;
       this.queuedChainMove = null;
+      this.armorConsumed = false; // 1회성 슈퍼아머(카이 바이오닉 어퍼컷 등) 추적
 
       // 자동 콤보 (Hit-Confirm)
-      this.autoCombo = null; // { slot, steps, index, confirmed, nextTimer }
+      this.autoCombo = null;
 
       // 콤보 및 공중 보정
-      this.comboCount = 0;      // 자신이 상대에게 넣은 현재 콤보 수
-      this.comboDamage = 0;     // 현재 콤보 누적 데미지
-      this.comboTimer = 0;      // 콤보 표시 유지 타이머
+      this.comboCount = 0;
+      this.comboDamage = 0;
+      this.comboTimer = 0;
       this.maxComboInMatch = 0;
-      this.airComboHits = 0;    // 자신이 공중에서 맞은 타수 (중력 가속용)
+      this.airComboHits = 0;
       this.boundUsedInCombo = false;
       this.wallSplatUsed = false;
 
-      // 입력 히스토리 (커맨드 해석 & 트레이닝 입력 표시용)
-      this.dirHistory = [];     // 최근 36프레임 넘패드 방향
-      this.inputLog = [];       // 트레이닝 화면 표시용 최근 입력 아이콘
+      // 입력 히스토리
+      this.dirHistory = [];
+      this.inputLog = [];
       this.lastTapDir = 0;
       this.lastTapFrame = -999;
       this.frameCounter = 0;
@@ -68,7 +70,7 @@
       this.flashTimer = 0;
       this.superArmorFlash = 0;
       this.afterimages = [];
-      this.lastAttackInfo = null; // 트레이닝 HUD용 { name, level, dmg, isAuto, counter }
+      this.lastAttackInfo = null;
     }
 
     resetForRound() {
@@ -89,6 +91,7 @@
       this.whileStandingTimer = 0;
       this.dashWindowTimer = 0;
       this.dashDir = 0;
+      this.guardIsCrouch = false;
 
       this.currentMove = null;
       this.moveFrame = 0;
@@ -96,6 +99,7 @@
       this.moveHitCount = 0;
       this.moveIsAuto = false;
       this.queuedChainMove = null;
+      this.armorConsumed = false;
       this.autoCombo = null;
 
       this.comboCount = 0;
@@ -119,10 +123,6 @@
       return this.y >= SF.CONFIG.GROUND_Y - 0.5;
     }
 
-    isStanding() {
-      return this.state === 'idle' || this.state === 'walk_f' || this.state === 'walk_b' || this.state === 'dash_f' || this.state === 'dash_b';
-    }
-
     isCrouching() {
       return this.state === 'crouch';
     }
@@ -138,30 +138,74 @@
       );
     }
 
-    /** 피격 박스(Hurtbox) 반환 */
+    /**
+     * 10동작 세분화 애니메이션 상태 및 선딜→타격→회수 보간 정보 반환
+     * 0:IDLE, 1:WALK, 2:DASH, 3:CROUCH, 4:GUARD, 5:ATTACK_LIGHT, 6:ATTACK_HEAVY, 7:SPECIAL_BOUND, 8:HIT_LAUNCH_DOWN, 9:RAGE_ARTS
+     */
+    getAnimInfo() {
+      if (this.state === 'attack' && this.currentMove) {
+        const m = this.currentMove;
+        let phase = 'startup';
+        let progress = 0;
+        if (this.moveFrame < m.startup) {
+          phase = 'startup';
+          progress = this.moveFrame / Math.max(1, m.startup);
+        } else if (this.moveFrame < m.startup + m.active) {
+          phase = 'active';
+          progress = (this.moveFrame - m.startup) / Math.max(1, m.active);
+        } else {
+          phase = 'recovery';
+          progress = (this.moveFrame - m.startup - m.active) / Math.max(1, m.recovery);
+        }
+        const animName = m.anim || (m.cutin ? 'RAGE_ARTS' : (m.bound || m.knockdown ? 'SPECIAL_BOUND' : (m.heavy ? 'ATTACK_HEAVY' : 'ATTACK_LIGHT')));
+        const frameMap = { GUARD: 4, ATTACK_LIGHT: 5, ATTACK_HEAVY: 6, SPECIAL_BOUND: 7, RAGE_ARTS: 9 };
+        return {
+          name: animName,
+          frameIndex: frameMap[animName] !== undefined ? frameMap[animName] : 5,
+          phase,
+          progress: Math.max(0, Math.min(1, progress))
+        };
+      }
+
+      switch (this.state) {
+        case 'walk_f': return { name: 'WALK_F', frameIndex: 1, phase: 'loop', progress: 0 };
+        case 'walk_b': return { name: 'WALK_B', frameIndex: 1, phase: 'loop', progress: 0 };
+        case 'dash_f': return { name: 'DASH', frameIndex: 2, phase: 'active', progress: Math.min(1, this.stateFrame / 12) };
+        case 'dash_b': return { name: 'BACKDASH', frameIndex: 2, phase: 'active', progress: Math.min(1, this.stateFrame / 12) };
+        case 'crouch': return { name: 'CROUCH', frameIndex: 3, phase: 'loop', progress: 0 };
+        case 'blockstun': return { name: this.guardIsCrouch ? 'GUARD_CROUCH' : 'GUARD_STAND', frameIndex: 4, phase: 'active', progress: Math.min(1, this.stateFrame / 12) };
+        case 'hitstun': return { name: 'HIT_STUN', frameIndex: 8, phase: 'active', progress: Math.min(1, this.stateFrame / 14) };
+        case 'airborne': return { name: 'LAUNCHED', frameIndex: 8, phase: 'active', progress: 0.5 };
+        case 'bound': return { name: 'LAUNCHED', frameIndex: 8, phase: 'active', progress: 0.85 };
+        case 'wall_splat': return { name: 'HIT_STUN', frameIndex: 8, phase: 'active', progress: 1 };
+        case 'knockdown':
+        case 'ko': return { name: 'KNOCKDOWN', frameIndex: 8, phase: 'recovery', progress: 1 };
+        case 'wakeup': return { name: 'CROUCH', frameIndex: 3, phase: 'recovery', progress: Math.min(1, this.stateFrame / 12) };
+        case 'victory': return { name: 'IDLE', frameIndex: 0, phase: 'loop', progress: 0 };
+        default: return { name: 'IDLE', frameIndex: 0, phase: 'loop', progress: 0 };
+      }
+    }
+
+    /** 피격 박스(Hurtbox) 반환 — 앉기 상태 축소 연동 */
     getHurtbox() {
       const crouching = this.state === 'crouch' || (this.state === 'attack' && this.currentMove && (this.currentMove.pose === 'low_kick' || this.currentMove.pose === 'sweep'));
       if (this.state === 'knockdown' || this.state === 'ko') {
-        return { x: this.x - 52, y: this.y - 36, w: 104, h: 36 };
+        return { x: this.x - 54, y: this.y - 38, w: 108, h: 38 };
       }
-      const h = crouching ? 104 : (this.charId === 'taemin' ? 174 : 162);
-      const w = this.charId === 'taemin' ? 76 : 66;
-      return {
-        x: this.x - w / 2,
-        y: this.y - h,
-        w: w,
-        h: h
-      };
+      const baseH = this.data.gender === 'male' ? (this.charId === 'kai' ? 186 : 176) : 166;
+      const h = crouching ? Math.round(baseH * 0.62) : baseH;
+      const w = this.data.width || 70;
+      return { x: this.x - w / 2, y: this.y - h, w, h };
     }
 
-    /** 현재 활성 중인 공격 히트박스 반환 (활성 프레임이 아니면 null) */
+    /** 현재 활성 중인 공격 히트박스 반환 */
     getActiveHitbox() {
       if (this.state !== 'attack' || !this.currentMove) return null;
       const m = this.currentMove;
+      if (m.parry) return null; // 반격기는 피격 시 발동
       if (this.moveFrame < m.startup || this.moveFrame >= m.startup + m.active) {
         return null;
       }
-      // 단발 기술은 이미 맞았으면 null, 다단(레이지 아츠)은 3프레임 간격 다단 히트
       if (m.multiHit && m.multiHit > 1) {
         if (this.moveHitCount >= m.multiHit) return null;
         const activeOffset = this.moveFrame - m.startup;
@@ -173,22 +217,14 @@
 
       const hb = m.hitbox;
       const boxX = this.facing === 1 ? this.x + hb.x : this.x - hb.x - hb.w;
-      return {
-        x: boxX,
-        y: this.y + hb.y,
-        w: hb.w,
-        h: hb.h
-      };
+      return { x: boxX, y: this.y + hb.y, w: hb.w, h: hb.h };
     }
 
-    /** 방향 버퍼 기록 및 트레이닝 로그 추가 */
     _recordInput(input, dir) {
       this.dirHistory.push(dir);
       if (this.dirHistory.length > SF.CONFIG.INPUT_BUFFER_SIZE) {
         this.dirHistory.shift();
       }
-
-      // 트레이닝 모드 입력 커맨드 표시용 로그
       const btns = [];
       if (input.pressed.lp && !input.pressed.lprp) btns.push('LP');
       if (input.pressed.rp && !input.pressed.lprp) btns.push('RP');
@@ -211,7 +247,6 @@
       }
     }
 
-    /** 최근 프레임 내 모션 패턴 존재 여부 (예: [2, 3, 6] 또는 [6, 2, 3]) */
     _hasMotion(sequence, windowFrames) {
       const start = Math.max(0, this.dirHistory.length - windowFrames);
       let seqIdx = 0;
@@ -226,7 +261,6 @@
       return false;
     }
 
-    /** 기술 실행 */
     startMove(moveId, isAuto, engineCallbacks) {
       const move = this.data.moves[moveId];
       if (!move) return false;
@@ -243,6 +277,7 @@
       this.moveHitCount = 0;
       this.moveIsAuto = !!isAuto;
       this.queuedChainMove = null;
+      this.armorConsumed = false;
       this.vx = 0;
 
       if (move.invulnFrames) {
@@ -258,7 +293,6 @@
       return true;
     }
 
-    /** 자동 콤보 슬롯 실행 (1타 발동, 히트 확인 시 자동 연계) */
     startAutoCombo(slotNum, engineCallbacks) {
       const comboDef = this.data.autoCombos[slotNum];
       if (!comboDef || !comboDef.steps.length) return false;
@@ -272,7 +306,6 @@
       return this.startMove(comboDef.steps[0], true, engineCallbacks);
     }
 
-    /** 메인 프레임 업데이트 */
     update(input, opponent, allowControl, engineCallbacks) {
       this.frameCounter++;
       this.stateFrame++;
@@ -291,20 +324,17 @@
         }
       }
 
-      // 지연 체력바 부드럽게 감소
       if (this.displayHp > this.hp) {
         this.displayHp = Math.max(this.hp, this.displayHp - Math.max(3, (this.displayHp - this.hp) * 0.14));
       } else {
         this.displayHp = this.hp;
       }
 
-      // 잔상 감쇠
       for (let i = this.afterimages.length - 1; i >= 0; i--) {
         this.afterimages[i].alpha -= 0.14;
         if (this.afterimages[i].alpha <= 0) this.afterimages.splice(i, 1);
       }
 
-      // 상대 방향 자동 시선 정렬 (공중/경직/공격/다운 중이 아닐 때)
       if (this.canAct() && opponent) {
         const desiredFacing = opponent.x >= this.x ? 1 : -1;
         if (desiredFacing !== this.facing) {
@@ -317,13 +347,12 @@
         this._recordInput(input, dir);
       }
 
-      // 1) KO / 승리 상태
       if (this.state === 'ko' || this.state === 'victory') {
         this._applyPhysics(false);
         return;
       }
 
-      // 2) 다운 상태 -> 기상 무적 또는 기상 킥
+      // 다운 상태 -> 기상 무적 또는 기상 킥
       if (this.state === 'knockdown') {
         this._applyPhysics(false);
         this.stunTimer--;
@@ -348,7 +377,6 @@
         return;
       }
 
-      // 3) 기상 모션
       if (this.state === 'wakeup') {
         this.vx *= 0.7;
         if (this.stateFrame >= 12) {
@@ -358,10 +386,8 @@
         return;
       }
 
-      // 4) 벽 몰이(Wall Splat) 경직
       if (this.state === 'wall_splat') {
         this.vx = 0;
-        // 벽에서 천천히 미끄러져 내려옴
         if (this.y < SF.CONFIG.GROUND_Y) {
           this.y = Math.min(SF.CONFIG.GROUND_Y, this.y + 1.8);
         }
@@ -376,7 +402,6 @@
         return;
       }
 
-      // 5) 바운드 / 공중 피격 상태 (중력 가속 보정 적용)
       if (this.state === 'airborne' || this.state === 'bound') {
         this._applyPhysics(true);
         if (this.isGrounded() && this.vy >= 0) {
@@ -398,7 +423,6 @@
         return;
       }
 
-      // 6) 지상 피격 경직 / 가드 경직
       if (this.state === 'hitstun' || this.state === 'blockstun') {
         this.vx *= 0.82;
         this.x += this.vx;
@@ -414,13 +438,11 @@
         return;
       }
 
-      // 7) 공격 실행 중
       if (this.state === 'attack' && this.currentMove) {
         this._updateAttackState(input, opponent, allowControl, engineCallbacks);
         return;
       }
 
-      // 8) 자유 조작 불가 시(라운드 시작/종료 연출) 대기
       if (!allowControl) {
         this.vx *= 0.78;
         this.x += this.vx;
@@ -432,7 +454,6 @@
         return;
       }
 
-      // 9) 자유 행동 중 입력 처리
       this._handleNeutralInput(input, dir, engineCallbacks);
     }
 
@@ -440,32 +461,31 @@
       const m = this.currentMove;
       this.moveFrame++;
 
-      // 공격 전진 이동 (스타트업 후반~액티브 초반)
       if (m.advance && this.moveFrame >= Math.max(2, m.startup - 4) && this.moveFrame <= m.startup + 3) {
         const stepVel = (m.advance / 7) * this.facing;
         this.x += stepVel;
         this._clampStage();
       }
 
-      // 화염/전격 강타나 돌진 중 잔상 생성
-      if ((m.heavy || m.advance >= 20 || m.cutin) && this.moveFrame % 3 === 0 && this.moveFrame <= m.startup + m.active) {
+      if ((m.heavy || m.advance >= 18 || m.cutin || this.charId === 'yuna' || this.charId === 'dohyun') && this.moveFrame % 3 === 0 && this.moveFrame <= m.startup + m.active) {
+        const anim = this.getAnimInfo();
         this.afterimages.push({
-          x: this.x,
-          y: this.y,
-          facing: this.facing,
-          pose: m.pose,
-          alpha: 0.42
+          x: this.x, y: this.y, facing: this.facing,
+          pose: m.pose, frameIndex: anim.frameIndex, alpha: 0.44
         });
       }
 
-      // 수동 체인 입력 예약 (LP->RP, LP->LP, f_rk1->f_rk2)
+      // 수동 체인 입력 예약 (전 캐릭터 확장)
       if (allowControl && !this.autoCombo && m.chainTo && m.chainTo.length > 0 && this.moveFrame >= 1) {
         if (m.chainTo.includes('lp_rp') && input.pressed.rp) this.queuedChainMove = 'lp_rp';
         if (m.chainTo.includes('lp_lp') && input.pressed.lp) this.queuedChainMove = 'lp_lp';
+        if (m.chainTo.includes('lp_lk') && input.pressed.lk) this.queuedChainMove = 'lp_lk';
         if (m.chainTo.includes('f_rk2') && input.pressed.rk) this.queuedChainMove = 'f_rk2';
+        if (m.chainTo.includes('f_lk_rk') && input.pressed.rk) this.queuedChainMove = 'f_lk_rk';
+        if (m.chainTo.includes('f_rp2') && input.pressed.rp) this.queuedChainMove = 'f_rp2';
+        if (m.chainTo.includes('f_rk_lk') && input.pressed.lk) this.queuedChainMove = 'f_rk_lk';
       }
 
-      // 수동 체인 캔슬 실행
       if (this.queuedChainMove && this.moveFrame >= (m.cancelFrame || m.startup + 2)) {
         const nextId = this.queuedChainMove;
         this.queuedChainMove = null;
@@ -473,7 +493,7 @@
         return;
       }
 
-      // 자동 콤보 히트 확인(Hit-Confirm) 처리
+      // 자동 콤보 히트 확인(Hit-Confirm)
       if (this.autoCombo) {
         if (this.autoCombo.confirmed) {
           this.autoCombo.nextTimer--;
@@ -483,11 +503,10 @@
               this.autoCombo.index = nextIdx;
               this.autoCombo.confirmed = false;
               const nextMoveId = this.autoCombo.steps[nextIdx];
-              // 공중 콤보 중 거리가 약간 벌어졌을 때 자연스러운 스텝 보정
               if (opponent) {
                 const dist = Math.abs(opponent.x - this.x);
-                if (dist > 102 && dist < 260) {
-                  this.x += this.facing * Math.min(44, dist - 92);
+                if (dist > 96 && dist < 270) {
+                  this.x += this.facing * Math.min(48, dist - 86);
                   this._clampStage();
                 }
               }
@@ -498,12 +517,11 @@
             }
           }
         } else if (this.moveFrame > m.startup + m.active) {
-          // 헛치면(Whiff) 1타(현재 타)에서 즉시 중단!
+          // 헛치면 1타에서 즉시 중단
           this.autoCombo = null;
         }
       }
 
-      // 기술 총 프레임 종료 시 복귀
       const totalFrames = m.startup + m.active + m.recovery;
       if (this.moveFrame >= totalFrames) {
         this.currentMove = null;
@@ -518,26 +536,22 @@
       }
     }
 
-    /** 공격이 상대에게 접촉했을 때 엔진이 호출 (Hit-Confirm 처리) */
     onAttackConnect(blocked) {
       this.moveHasHit = true;
       this.moveHitCount++;
 
       if (this.autoCombo) {
         if (blocked) {
-          // 상대가 가드하면 1타에서 자동 콤보 즉시 중단!
           this.autoCombo = null;
         } else {
-          // 적중 확인(Hit-Confirm)! 다음 스텝 프레임 연계 예약
           this.autoCombo.confirmed = true;
           const nextIdx = this.autoCombo.index + 1;
           if (nextIdx < this.autoCombo.steps.length) {
             const nextStepId = this.autoCombo.steps[nextIdx];
-            // 띄우기 직후나 바운드 직후 자연스러운 콤보 타이밍(프레임 단위)
             const cur = this.currentMove;
-            if (cur && cur.launchVy) this.autoCombo.nextTimer = 9;
+            if (cur && cur.launchVy) this.autoCombo.nextTimer = 8;
             else if (cur && cur.bound) this.autoCombo.nextTimer = 5;
-            else if (nextStepId === 'ws_rp') this.autoCombo.nextTimer = 5;
+            else if (nextStepId === 'ws_rp' || nextStepId === 'ws_rk') this.autoCombo.nextTimer = 5;
             else this.autoCombo.nextTimer = 4;
           } else {
             this.autoCombo = null;
@@ -546,29 +560,15 @@
       }
     }
 
-    /** 중립/이동/앉기 상태에서 입력 판정 및 기술 발동 */
     _handleNeutralInput(input, dir, engineCallbacks) {
-      // 1) 레이지 아츠 (체력 25% 이하)
       if (input.pressed.rage && this.isRageReady()) {
         this.startMove('rage_art', false, engineCallbacks);
         return;
       }
+      if (input.pressed.c1) { this.startAutoCombo(1, engineCallbacks); return; }
+      if (input.pressed.c2) { this.startAutoCombo(2, engineCallbacks); return; }
+      if (input.pressed.c3) { this.startAutoCombo(3, engineCallbacks); return; }
 
-      // 2) 자동 콤보 1 / 2 / 3 (C1 / C2 / C3)
-      if (input.pressed.c1) {
-        this.startAutoCombo(1, engineCallbacks);
-        return;
-      }
-      if (input.pressed.c2) {
-        this.startAutoCombo(2, engineCallbacks);
-        return;
-      }
-      if (input.pressed.c3) {
-        this.startAutoCombo(3, engineCallbacks);
-        return;
-      }
-
-      // 3) 대시 연타 감지 (→→ 전진 대시, ←← 백대시)
       const fPressed = this.facing === 1 ? input.pressed.right : input.pressed.left;
       const bPressed = this.facing === 1 ? input.pressed.left : input.pressed.right;
 
@@ -580,6 +580,7 @@
           this.dashDir = 1;
           this.vx = this.data.dashF * this.facing;
           this.lastTapDir = 0;
+          this.afterimages.push({ x: this.x, y: this.y, facing: this.facing, pose: 'dash_f', frameIndex: 2, alpha: 0.45 });
           if (engineCallbacks && engineCallbacks.onDash) engineCallbacks.onDash(this, 1);
         } else {
           this.lastTapDir = 6;
@@ -593,6 +594,7 @@
           this.dashDir = -1;
           this.vx = this.data.dashB * this.facing;
           this.lastTapDir = 0;
+          this.afterimages.push({ x: this.x, y: this.y, facing: this.facing, pose: 'dash_b', frameIndex: 2, alpha: 0.45 });
           if (engineCallbacks && engineCallbacks.onDash) engineCallbacks.onDash(this, -1);
         } else {
           this.lastTapDir = 4;
@@ -600,14 +602,12 @@
         }
       }
 
-      // 4) 수동 공격 커맨드 해석
       const moveId = this._resolveManualMove(input, dir);
       if (moveId) {
         this.startMove(moveId, false, engineCallbacks);
         return;
       }
 
-      // 5) 대시 진행 중
       if (this.state === 'dash_f' || this.state === 'dash_b') {
         this.x += this.vx;
         this.vx *= 0.87;
@@ -620,7 +620,6 @@
         return;
       }
 
-      // 6) 앉기 & 기상 어퍼 창(whileStandingTimer) 관리
       if (input.down) {
         this.vx = 0;
         if (this.state !== 'crouch') {
@@ -629,13 +628,11 @@
         }
         return;
       } else if (this.state === 'crouch') {
-        // 앉았다 일어나는 순간 기상 기술 입력 유예 창 활성화
         this.whileStandingTimer = SF.CONFIG.WHILE_STANDING_WINDOW;
         this.state = 'idle';
         this.stateFrame = 0;
       }
 
-      // 7) 걷기 (전진 / 후퇴=서서 가드 자세)
       const forward = this.facing === 1 ? input.right : input.left;
       const back = this.facing === 1 ? input.left : input.right;
 
@@ -664,126 +661,134 @@
       }
     }
 
-    /** 수동 기술 커맨드 우선순위 해석 */
+    /** 8인 캐릭터별 고유 수동 커맨드 해석 */
     _resolveManualMove(input, dir) {
       const p = input.pressed;
+      const moves = this.data.moves;
       const isBothPunch = p.lprp || (p.lp && input.rp) || (p.rp && input.lp);
+      const isDashForward = this.state === 'dash_f' || (this.dashWindowTimer > 0 && this.dashDir === 1);
+      const hasQcf = this._hasMotion([[2, 1], 3, 6], 18) || this._hasMotion([2, 6], 14);
+      const hasDp = this._hasMotion([6, 2, 3], 20);
 
-      // 태민 전용: → + LP+RP 또는 I키 (전격 내려찍기)
-      if (this.charId === 'taemin' && isBothPunch) {
-        return 'f_lprp';
+      // 1) LP+RP 동시 입력 (I키 포함)
+      if (isBothPunch) {
+        if (hasQcf && moves.qcf_lprp) return 'qcf_lprp';       // 카이: 자이언트 크래셔
+        if (dir === 4 && moves.b_lprp) return 'b_lprp';        // 하린: 반격 당랑수
+        if (moves.f_lprp) return 'f_lprp';                     // 태민·하린·진우·카이
       }
 
-      // 아영 전용: →→ + LK (화염 돌진킥)
-      if (this.charId === 'ayeong' && p.lk && (this.state === 'dash_f' || this.dashWindowTimer > 0 && this.dashDir === 1)) {
-        return 'ff_lk';
+      // 2) 대시 공격 (→→ + 버튼)
+      if (isDashForward) {
+        if (p.lk && moves.ff_lk) return 'ff_lk';               // 아영·유나
+        if (p.rk && moves.ff_rk) return 'ff_rk';               // 서연·진우
+        if (p.rp && moves.ff_rp) return 'ff_rp';               // 카이
       }
 
-      // RP 기반 커맨드 기술
+      // 3) RP 기반 기술
       if (p.rp) {
-        // 기상 어퍼 (앉았다 일어날 때 RP)
-        if (this.whileStandingTimer > 0 && !input.down) {
+        if (this.whileStandingTimer > 0 && !input.down && moves.ws_rp) {
           this.whileStandingTimer = 0;
           return 'ws_rp';
         }
-        // 태민: ↓↘→ + RP (뇌전 붕권 - 키보드 빠른 입력 포함)
-        if (this.charId === 'taemin' && (this._hasMotion([[2, 1], 3, 6], 18) || this._hasMotion([2, 6], 14))) {
-          return 'qcf_rp';
-        }
-        // 태민: →↓↘ + RP (전격 어퍼 커맨드)
-        if (this.charId === 'taemin' && this._hasMotion([6, 2, 3], 20)) {
-          return 'df_rp';
-        }
-        // 공통: ↘ + RP (화염 어퍼 / 전격 어퍼)
-        if (dir === 3) {
-          return 'df_rp';
-        }
-        // 태민: → + RP (전진 강타)
-        if (this.charId === 'taemin' && dir === 6) {
-          return 'f_rp';
-        }
+        if (hasQcf && moves.qcf_rp) return 'qcf_rp';           // 태민·하린·도현
+        if (hasDp && moves.df_rp) return 'df_rp';              // 태민 전격 어퍼
+        if (dir === 3 && moves.df_rp) return 'df_rp';          // ↘ + RP 띄우기
+        if (dir === 4 && moves.b_rp) return 'b_rp';            // 도현: 반격 이면타
+        if (dir === 6 && moves.f_rp1) return 'f_rp1';          // 진우: 더블 스핀 엘보
+        if (dir === 6 && moves.f_rp) return 'f_rp';            // 태민: 전진 강타
         return 'rp';
       }
 
-      // LK 기반 기술
+      // 4) LK 기반 기술
       if (p.lk) {
-        if (this.charId === 'ayeong' && (dir === 2 || dir === 1 || dir === 3)) {
-          return 'd_lk';
-        }
+        if (dir === 1 && moves.db_lk) return 'db_lk';          // 서연: 서리 발목걸이
+        if ((dir === 2 || dir === 1 || dir === 3) && moves.d_lk) return 'd_lk';
+        if (dir === 6 && moves.f_lk1) return 'f_lk1';          // 유나: 볼트 휠윈드
         return 'lk';
       }
 
-      // RK 기반 기술
+      // 5) RK 기반 기술
       if (p.rk) {
-        if (this.charId === 'ayeong') {
-          if (dir === 1) return 'db_rk';
-          if (dir === 6) return 'f_rk1';
-        } else if (this.charId === 'taemin') {
-          if (dir === 2 || dir === 1 || dir === 3) return 'd_rk';
+        if (this.whileStandingTimer > 0 && !input.down && moves.ws_rk) {
+          this.whileStandingTimer = 0;
+          return 'ws_rk';                                      // 유나: 기상 섬광각
         }
+        if (dir === 3 && moves.df_rk) return 'df_rk';          // 서연·유나·진우 띄우기
+        if (dir === 1 && moves.db_rk) return 'db_rk';          // 아영: 불꽃 호미걸이
+        if ((dir === 2 || dir === 1 || dir === 3) && moves.d_rk) return 'd_rk';
+        if (dir === 6 && moves.f_rk1) return 'f_rk1';          // 아영·서연·도현
         return 'rk';
       }
 
-      // LP 기본
-      if (p.lp) {
-        return 'lp';
-      }
+      // 6) LP 기본
+      if (p.lp) return 'lp';
 
       return null;
     }
 
     /**
-     * 피격 및 상·중·하단 가드 판정
-     * @returns {{ result: 'whiff'|'block'|'hit', counter: boolean, bound: boolean, wallSplat: boolean, damage: number }}
+     * 피격 · 상/중/하단 가드 · 반격기(Parry) · 슈퍼아머 · 카운터 등뒤이동 판정
      */
     receiveAttack(attacker, move, currentInput) {
-      // 무적 프레임 중 회피
       if (this.invulnTimer > 0 || this.state === 'ko') {
         return { result: 'whiff', counter: false, bound: false, wallSplat: false, damage: 0 };
       }
 
+      // 하린 반격 당랑수(parry): 활성 프레임 중 상·중단 공격 수신 시 무효화 후 즉시 반격!
+      if (
+        this.state === 'attack' &&
+        this.currentMove &&
+        this.currentMove.parry &&
+        this.moveFrame >= this.currentMove.startup &&
+        this.moveFrame < this.currentMove.startup + this.currentMove.active &&
+        (move.level === 'high' || move.level === 'mid')
+      ) {
+        this.flashTimer = 8;
+        return { result: 'parried', counter: true, bound: false, wallSplat: false, damage: 0, parryDmg: this.currentMove.dmg };
+      }
+
       const isCrouch = this.isCrouching() || (this.state === 'attack' && this.currentMove && (this.currentMove.pose === 'low_kick' || this.currentMove.pose === 'sweep'));
 
-      // 1) 상단(high) 공격은 상대가 앉아있으면 회피(Whiff)!
+      // 상단(high) 공격은 앉아있으면 회피(Whiff)
       if (move.level === 'high' && isCrouch && this.isGrounded()) {
         return { result: 'whiff', counter: false, bound: false, wallSplat: false, damage: 0 };
       }
 
-      // 2) 가드 가능 여부 판별 (지상, 공격/피격/다운 상태가 아닐 때)
+      // 가드 판정
       const canGuardState = this.isGrounded() && (this.canAct() || this.state === 'blockstun');
       const holdingBack = this.facing === 1 ? currentInput.left : currentInput.right;
       const holdingDown = currentInput.down;
 
       let guarded = false;
       if (canGuardState && !move.unblockable) {
-        if (move.level === 'high') {
-          // 상단: 서서 가드 가능 (앉으면 위에서 회피)
-          guarded = holdingBack && !holdingDown;
-        } else if (move.level === 'mid') {
-          // 중단: 서서 가드 가능, 앉아 가드 불가
-          guarded = holdingBack && !holdingDown;
-        } else if (move.level === 'low') {
-          // 하단: 앉아 가드만 가능, 서서 가드 불가
-          guarded = holdingDown;
-        }
+        if (move.level === 'high') guarded = holdingBack && !holdingDown;
+        else if (move.level === 'mid') guarded = holdingBack && !holdingDown;
+        else if (move.level === 'low') guarded = holdingDown;
       }
 
       if (guarded) {
         this.state = 'blockstun';
         this.stateFrame = 0;
+        this.guardIsCrouch = holdingDown;
         this.stunTimer = move.blockstun || 11;
         this.vx = -this.facing * ((move.pushback || 20) * 0.24);
-        // 가드 시 아주 미세한 가드 데미지(칩 데미지, 강타/레이지 전용) 없이 체력 보존(철권 표준)
-        return { result: 'block', counter: false, bound: false, wallSplat: false, damage: 0 };
+        let chip = 0;
+        if (move.chipDamage && this.hp > 1) {
+          chip = Math.min(this.hp - 1, move.chipDamage);
+          this.hp -= chip;
+        }
+        return { result: 'block', counter: false, bound: false, wallSplat: false, damage: chip };
       }
 
-      // 3) 카운터 히트 체크 (상대가 공격 스타트업 중 피격)
       const isCounter = this.state === 'attack' && this.currentMove && this.moveFrame < this.currentMove.startup;
+      const hasSuperArmor =
+        this.state === 'attack' &&
+        this.currentMove &&
+        this.currentMove.superArmor &&
+        !this.armorConsumed &&
+        !move.unblockable;
 
-      // 4) 슈퍼아머 체크 (레이지 아츠 시동/활성 중 피격 시 경직 무시, 데미지 50% 감소)
-      const hasSuperArmor = this.state === 'attack' && this.currentMove && this.currentMove.superArmor && !move.unblockable;
-
-      // 5) 데미지 계산 (수동 100% vs 자동 콤보 85% + 다단 콤보 스케일링)
+      // 데미지 계산 (수동 100% vs 자동 콤보 85% + 다단 스케일링)
       const autoScale = attacker.moveIsAuto ? SF.CONFIG.AUTO_COMBO_SCALE : SF.CONFIG.MANUAL_COMBO_SCALE;
       const comboStepScale = Math.max(SF.CONFIG.MIN_COMBO_SCALING, 1 - attacker.comboCount * 0.085);
       const counterMult = isCounter ? 1.15 : 1.0;
@@ -795,7 +800,6 @@
       this.hp = Math.max(0, this.hp - finalDamage);
       this.flashTimer = 7;
 
-      // 공격자 콤보 집계
       attacker.comboCount++;
       attacker.comboDamage += finalDamage;
       attacker.comboTimer = 95;
@@ -804,17 +808,16 @@
       }
 
       if (hasSuperArmor && this.hp > 0) {
+        if (!this.currentMove.cutin) this.armorConsumed = true; // 바이오닉 어퍼컷 1회성 슈퍼아머 소모
         this.superArmorFlash = 10;
         return { result: 'hit', counter: false, bound: false, wallSplat: false, damage: finalDamage, superArmor: true };
       }
 
-      // 공격/자동콤보 중단
       this.currentMove = null;
       this.queuedChainMove = null;
       this.autoCombo = null;
       this.moveIsAuto = false;
 
-      // KO 판정
       if (this.hp <= 0) {
         this.state = 'airborne';
         this.stateFrame = 0;
@@ -823,7 +826,19 @@
         return { result: 'hit', counter: isCounter, bound: false, wallSplat: false, damage: finalDamage, ko: true };
       }
 
-      // 6) 벽 몰이(Wall Splat) 판정: 스테이지 양 끝 구석에서 강타/벽몰이 기술 적중 시
+      // 도현 반격 이면타(behindCounter): 카운터 적중 시 상대 등 뒤로 순간이동 + 특수 경직!
+      if (isCounter && move.behindCounter) {
+        const behindX = Math.max(SF.CONFIG.STAGE_LEFT + 30, Math.min(SF.CONFIG.STAGE_RIGHT - 30, this.x + attacker.facing * 88));
+        attacker.x = behindX;
+        attacker.facing = this.x >= attacker.x ? 1 : -1;
+        this.state = 'hitstun';
+        this.stateFrame = 0;
+        this.stunTimer = move.counterStun || 36;
+        this.vx = 0;
+        return { result: 'hit', counter: true, bound: false, wallSplat: false, damage: finalDamage, behindWarp: true };
+      }
+
+      // 벽 몰이(Wall Splat)
       const nearLeftWall = this.x <= SF.CONFIG.STAGE_LEFT + SF.CONFIG.WALL_ZONE && attacker.facing === -1;
       const nearRightWall = this.x >= SF.CONFIG.STAGE_RIGHT - SF.CONFIG.WALL_ZONE && attacker.facing === 1;
       if (move.wallSplat && (nearLeftWall || nearRightWall) && !this.wallSplatUsed) {
@@ -838,47 +853,45 @@
         return { result: 'hit', counter: isCounter, bound: false, wallSplat: true, damage: finalDamage };
       }
 
-      // 7) 공중 바운드(Bound) 판정: 공중 피격 중 바운드 기술 적중 (1콤보당 1회)
+      // 공중 바운드(Bound)
       if (move.bound && !this.isGrounded() && !this.boundUsedInCombo) {
         this.boundUsedInCombo = true;
         this.state = 'bound';
         this.stateFrame = 0;
         this.airComboHits++;
         this.y = Math.min(SF.CONFIG.GROUND_Y - 14, this.y + 24);
-        this.vy = -13.6; // 바닥 찍고 튕겨 올라 추가 콤보 마무리 허용
+        this.vy = -13.0;
         this.vx = attacker.facing * 2.0;
         return { result: 'hit', counter: isCounter, bound: true, wallSplat: false, damage: finalDamage };
       }
 
-      // 8) 띄우기(Launcher) 또는 이미 공중 피격 중 추가 타격
+      // 띄우기(Launcher) 또는 공중 추격
       if (move.launchVy || !this.isGrounded()) {
         this.state = 'airborne';
         this.stateFrame = 0;
         this.airComboHits++;
         if (move.launchVy) {
-          // 공중 콤보 타수에 따라 뜨는 높이 점진 감소(무한 콤보 방지)
           const damp = Math.max(0.56, 1 - (this.airComboHits - 1) * 0.08);
           this.vy = move.launchVy * damp;
           this.vx = attacker.facing * (move.launchVx || 3.0);
         } else {
-          // 공중 추격 타격 유지력 (타수 증가에 따라 중력 가속과 함께 빠르게 낙하하여 무한 콤보 방지)
-          const juggleLift = Math.max(-5.2, -12.2 + this.airComboHits * 0.88);
+          const juggleLift = Math.max(-5.2, -12.2 + this.airComboHits * 0.85);
           this.vy = juggleLift;
           this.vx = attacker.facing * (move.pushback ? Math.min(4.6, move.pushback * 0.11) : 2.4);
         }
         return { result: 'hit', counter: isCounter, bound: false, wallSplat: false, damage: finalDamage };
       }
 
-      // 9) 강제 다운 (불꽃 호미걸이, 기상 킥 등)
+      // 강제 다운 / 잡기
       if (move.knockdown) {
         this.state = 'airborne';
         this.stateFrame = 0;
-        this.vy = -6.8;
-        this.vx = attacker.facing * 4.2;
-        return { result: 'hit', counter: isCounter, bound: false, wallSplat: false, damage: finalDamage };
+        this.vy = -7.0;
+        this.vx = attacker.facing * 4.4;
+        return { result: 'hit', counter: isCounter, bound: false, wallSplat: false, damage: finalDamage, isThrow: !!move.isThrow };
       }
 
-      // 10) 일반 지상 피격 경직 (카운터 히트 시 추가 경직)
+      // 일반 지상 피격 경직
       this.state = 'hitstun';
       this.stateFrame = 0;
       this.stunTimer = (isCounter && move.counterStun) ? move.counterStun : (move.hitstun || 16) + (isCounter ? 7 : 0);
@@ -886,7 +899,6 @@
       return { result: 'hit', counter: isCounter, bound: false, wallSplat: false, damage: finalDamage };
     }
 
-    /** 공중 중력 보정 포함 물리 이동 */
     _applyPhysics(useComboGravity) {
       const gravity = useComboGravity
         ? Math.min(SF.CONFIG.MAX_AIR_COMBO_GRAVITY, SF.CONFIG.GRAVITY + this.airComboHits * SF.CONFIG.COMBO_GRAVITY_STEP)
@@ -897,21 +909,13 @@
       this.y += this.vy;
       this.vx *= 0.96;
 
-      if (this.y > SF.CONFIG.GROUND_Y) {
-        this.y = SF.CONFIG.GROUND_Y;
-      }
+      if (this.y > SF.CONFIG.GROUND_Y) this.y = SF.CONFIG.GROUND_Y;
       this._clampStage();
     }
 
     _clampStage() {
-      if (this.x < SF.CONFIG.STAGE_LEFT) {
-        this.x = SF.CONFIG.STAGE_LEFT;
-        if (this.vx < 0) this.vx = 0;
-      }
-      if (this.x > SF.CONFIG.STAGE_RIGHT) {
-        this.x = SF.CONFIG.STAGE_RIGHT;
-        if (this.vx > 0) this.vx = 0;
-      }
+      if (this.x < SF.CONFIG.STAGE_LEFT) { this.x = SF.CONFIG.STAGE_LEFT; if (this.vx < 0) this.vx = 0; }
+      if (this.x > SF.CONFIG.STAGE_RIGHT) { this.x = SF.CONFIG.STAGE_RIGHT; if (this.vx > 0) this.vx = 0; }
     }
   }
 

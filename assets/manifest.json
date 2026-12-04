@@ -1,20 +1,32 @@
 {
+  "sheets": {
+    "ayeong": "./assets/characters/ayeong_sheet.png",
+    "seoyeon": "./assets/characters/seoyeon_sheet.png",
+    "yuna": "./assets/characters/yuna_sheet.png",
+    "harin": "./assets/characters/harin_sheet.png",
+    "taemin": "./assets/characters/taemin_sheet.png",
+    "jinwoo": "./assets/characters/jinwoo_sheet.png",
+    "dohyun": "./assets/characters/dohyun_sheet.png",
+    "kai": "./assets/characters/kai_sheet.png"
+  },
   "characters": {
-    "ayeong_street": "./assets/characters/ayeong_street.png",
     "ayeong_dobok": "./assets/characters/ayeong_dobok.png",
-    "ayeong_suit": "./assets/characters/ayeong_suit.png",
-    "ayeong_cyber": "./assets/characters/ayeong_cyber.png",
-    "taemin_street": "./assets/characters/taemin_street.png",
+    "ayeong_dress": "./assets/characters/ayeong_suit.png",
     "taemin_dobok": "./assets/characters/taemin_dobok.png",
     "taemin_suit": "./assets/characters/taemin_suit.png",
     "taemin_cyber": "./assets/characters/taemin_cyber.png"
   },
   "portraits": {
-    "ayeong_street": "./assets/characters/ayeong_street_portrait.png",
+    "ayeong": "./assets/characters/ayeong_portrait.png",
+    "seoyeon": "./assets/characters/seoyeon_portrait.png",
+    "yuna": "./assets/characters/yuna_portrait.png",
+    "harin": "./assets/characters/harin_portrait.png",
+    "taemin": "./assets/characters/taemin_portrait.png",
+    "jinwoo": "./assets/characters/jinwoo_portrait.png",
+    "dohyun": "./assets/characters/dohyun_portrait.png",
+    "kai": "./assets/characters/kai_portrait.png",
     "ayeong_dobok": "./assets/characters/ayeong_dobok_portrait.png",
-    "ayeong_suit": "./assets/characters/ayeong_suit_portrait.png",
-    "ayeong_cyber": "./assets/characters/ayeong_cyber_portrait.png",
-    "taemin_street": "./assets/characters/taemin_street_portrait.png",
+    "ayeong_dress": "./assets/characters/ayeong_suit_portrait.png",
     "taemin_dobok": "./assets/characters/taemin_dobok_portrait.png",
     "taemin_suit": "./assets/characters/taemin_suit_portrait.png",
     "taemin_cyber": "./assets/characters/taemin_cyber_portrait.png"

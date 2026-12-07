@@ -8,5 +8,7 @@ desktop.ini
 .vscode/
 .idea/
 
-# Local test launcher
+# Local test launcher & backups
 STREET FURY_agy.bat
+_auto_progress.json
+assets/characters/_backup_*/

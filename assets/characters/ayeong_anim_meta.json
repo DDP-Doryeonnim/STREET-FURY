@@ -1,0 +1,2828 @@
+{
+  "version": "2.0",
+  "charId": "ayeong",
+  "fps": 60,
+  "totalUniqueFrames": 64,
+  "stateCount": 22,
+  "referenceBodyHeight": 288,
+  "hitstopMs": {
+    "light": 40,
+    "heavy": 75,
+    "special": 75,
+    "rage": 120
+  },
+  "afterimageConfig": {
+    "maxGhosts": 4,
+    "spawnIntervalFrames": 2,
+    "tintPrimary": "#ff3b2f",
+    "tintSecondary": "#ff9a2e",
+    "initialAlpha": 0.56,
+    "decayPerFrame": 0.11
+  },
+  "outfits": {
+    "default": {
+      "portrait": "./assets/characters/ayeong_default_portrait.png",
+      "cutin": "./assets/characters/ayeong_default_cutin.png",
+      "sheets": {
+        "move": {
+          "file": "./assets/characters/ayeong_default_move.png",
+          "rows": 4,
+          "cols": 6,
+          "cellW": 320,
+          "cellH": 320,
+          "refStandingH": 272,
+          "frameCount": 24,
+          "anchors": [
+            {
+              "index": 0,
+              "row": 0,
+              "col": 0,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 183,
+              "bboxH": 274
+            },
+            {
+              "index": 1,
+              "row": 0,
+              "col": 1,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 184,
+              "bboxH": 268
+            },
+            {
+              "index": 2,
+              "row": 0,
+              "col": 2,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 176,
+              "bboxH": 257
+            },
+            {
+              "index": 3,
+              "row": 0,
+              "col": 3,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 180,
+              "bboxH": 274
+            },
+            {
+              "index": 4,
+              "row": 0,
+              "col": 4,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 176,
+              "bboxH": 283
+            },
+            {
+              "index": 5,
+              "row": 0,
+              "col": 5,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 184,
+              "bboxH": 274
+            },
+            {
+              "index": 6,
+              "row": 1,
+              "col": 0,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 167,
+              "bboxH": 276
+            },
+            {
+              "index": 7,
+              "row": 1,
+              "col": 1,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 162,
+              "bboxH": 273
+            },
+            {
+              "index": 8,
+              "row": 1,
+              "col": 2,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 160,
+              "bboxH": 276
+            },
+            {
+              "index": 9,
+              "row": 1,
+              "col": 3,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 180,
+              "bboxH": 271
+            },
+            {
+              "index": 10,
+              "row": 1,
+              "col": 4,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 181,
+              "bboxH": 278
+            },
+            {
+              "index": 11,
+              "row": 1,
+              "col": 5,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 171,
+              "bboxH": 276
+            },
+            {
+              "index": 12,
+              "row": 2,
+              "col": 0,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 184,
+              "bboxH": 271
+            },
+            {
+              "index": 13,
+              "row": 2,
+              "col": 1,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 174,
+              "bboxH": 271
+            },
+            {
+              "index": 14,
+              "row": 2,
+              "col": 2,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 181,
+              "bboxH": 271
+            },
+            {
+              "index": 15,
+              "row": 2,
+              "col": 3,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 181,
+              "bboxH": 273
+            },
+            {
+              "index": 16,
+              "row": 2,
+              "col": 4,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 205,
+              "bboxH": 256
+            },
+            {
+              "index": 17,
+              "row": 2,
+              "col": 5,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 249,
+              "bboxH": 231
+            },
+            {
+              "index": 18,
+              "row": 3,
+              "col": 0,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 231,
+              "bboxH": 259
+            },
+            {
+              "index": 19,
+              "row": 3,
+              "col": 1,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 145,
+              "bboxH": 243
+            },
+            {
+              "index": 20,
+              "row": 3,
+              "col": 2,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 184,
+              "bboxH": 250
+            },
+            {
+              "index": 21,
+              "row": 3,
+              "col": 3,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 207,
+              "bboxH": 257
+            },
+            {
+              "index": 22,
+              "row": 3,
+              "col": 4,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 169,
+              "bboxH": 283
+            },
+            {
+              "index": 23,
+              "row": 3,
+              "col": 5,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 207,
+              "bboxH": 249
+            }
+          ]
+        },
+        "attack_a": {
+          "file": "./assets/characters/ayeong_default_attack_a.png",
+          "rows": 4,
+          "cols": 4,
+          "cellW": 360,
+          "cellH": 340,
+          "refStandingH": 279,
+          "frameCount": 16,
+          "anchors": [
+            {
+              "index": 0,
+              "row": 0,
+              "col": 0,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 194,
+              "bboxH": 278
+            },
+            {
+              "index": 1,
+              "row": 0,
+              "col": 1,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 229,
+              "bboxH": 273
+            },
+            {
+              "index": 2,
+              "row": 0,
+              "col": 2,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 231,
+              "bboxH": 276
+            },
+            {
+              "index": 3,
+              "row": 0,
+              "col": 3,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 196,
+              "bboxH": 277
+            },
+            {
+              "index": 4,
+              "row": 1,
+              "col": 0,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 207,
+              "bboxH": 277
+            },
+            {
+              "index": 5,
+              "row": 1,
+              "col": 1,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 276,
+              "bboxH": 263
+            },
+            {
+              "index": 6,
+              "row": 1,
+              "col": 2,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 246,
+              "bboxH": 271
+            },
+            {
+              "index": 7,
+              "row": 1,
+              "col": 3,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 198,
+              "bboxH": 277
+            },
+            {
+              "index": 8,
+              "row": 2,
+              "col": 0,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 209,
+              "bboxH": 255
+            },
+            {
+              "index": 9,
+              "row": 2,
+              "col": 1,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 287,
+              "bboxH": 261
+            },
+            {
+              "index": 10,
+              "row": 2,
+              "col": 2,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 198,
+              "bboxH": 282
+            },
+            {
+              "index": 11,
+              "row": 2,
+              "col": 3,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 204,
+              "bboxH": 283
+            },
+            {
+              "index": 12,
+              "row": 3,
+              "col": 0,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 194,
+              "bboxH": 289
+            },
+            {
+              "index": 13,
+              "row": 3,
+              "col": 1,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 302,
+              "bboxH": 282
+            },
+            {
+              "index": 14,
+              "row": 3,
+              "col": 2,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 225,
+              "bboxH": 277
+            },
+            {
+              "index": 15,
+              "row": 3,
+              "col": 3,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 201,
+              "bboxH": 278
+            }
+          ]
+        },
+        "attack_b": {
+          "file": "./assets/characters/ayeong_default_attack_b.png",
+          "rows": 3,
+          "cols": 4,
+          "cellW": 380,
+          "cellH": 340,
+          "refStandingH": 262,
+          "frameCount": 12,
+          "anchors": [
+            {
+              "index": 0,
+              "row": 0,
+              "col": 0,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 202,
+              "bboxH": 219
+            },
+            {
+              "index": 1,
+              "row": 0,
+              "col": 1,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 217,
+              "bboxH": 303
+            },
+            {
+              "index": 2,
+              "row": 0,
+              "col": 2,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 131,
+              "bboxH": 319
+            },
+            {
+              "index": 3,
+              "row": 0,
+              "col": 3,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 190,
+              "bboxH": 248
+            },
+            {
+              "index": 4,
+              "row": 1,
+              "col": 0,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 159,
+              "bboxH": 286
+            },
+            {
+              "index": 5,
+              "row": 1,
+              "col": 1,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 298,
+              "bboxH": 225
+            },
+            {
+              "index": 6,
+              "row": 1,
+              "col": 2,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 244,
+              "bboxH": 289
+            },
+            {
+              "index": 7,
+              "row": 1,
+              "col": 3,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 198,
+              "bboxH": 276
+            },
+            {
+              "index": 8,
+              "row": 2,
+              "col": 0,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 227,
+              "bboxH": 215
+            },
+            {
+              "index": 9,
+              "row": 2,
+              "col": 1,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 293,
+              "bboxH": 199
+            },
+            {
+              "index": 10,
+              "row": 2,
+              "col": 2,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 322,
+              "bboxH": 198
+            },
+            {
+              "index": 11,
+              "row": 2,
+              "col": 3,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 215,
+              "bboxH": 279
+            }
+          ]
+        },
+        "hit_rage": {
+          "file": "./assets/characters/ayeong_default_hit_rage.png",
+          "rows": 3,
+          "cols": 4,
+          "cellW": 380,
+          "cellH": 340,
+          "refStandingH": 278,
+          "frameCount": 12,
+          "anchors": [
+            {
+              "index": 0,
+              "row": 0,
+              "col": 0,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 190,
+              "bboxH": 278
+            },
+            {
+              "index": 1,
+              "row": 0,
+              "col": 1,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 169,
+              "bboxH": 258
+            },
+            {
+              "index": 2,
+              "row": 0,
+              "col": 2,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 294,
+              "bboxH": 260
+            },
+            {
+              "index": 3,
+              "row": 0,
+              "col": 3,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 270,
+              "bboxH": 162
+            },
+            {
+              "index": 4,
+              "row": 1,
+              "col": 0,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 287,
+              "bboxH": 207
+            },
+            {
+              "index": 5,
+              "row": 1,
+              "col": 1,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 202,
+              "bboxH": 256
+            },
+            {
+              "index": 6,
+              "row": 1,
+              "col": 2,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 259,
+              "bboxH": 291
+            },
+            {
+              "index": 7,
+              "row": 1,
+              "col": 3,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 208,
+              "bboxH": 277
+            },
+            {
+              "index": 8,
+              "row": 2,
+              "col": 0,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 276,
+              "bboxH": 281
+            },
+            {
+              "index": 9,
+              "row": 2,
+              "col": 1,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 297,
+              "bboxH": 291
+            },
+            {
+              "index": 10,
+              "row": 2,
+              "col": 2,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 286,
+              "bboxH": 289
+            },
+            {
+              "index": 11,
+              "row": 2,
+              "col": 3,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 211,
+              "bboxH": 279
+            }
+          ]
+        }
+      }
+    },
+    "dobok": {
+      "portrait": "./assets/characters/ayeong_dobok_portrait.png",
+      "cutin": "./assets/characters/ayeong_dobok_cutin.png",
+      "sheets": {
+        "move": {
+          "file": "./assets/characters/ayeong_dobok_move.png",
+          "rows": 4,
+          "cols": 6,
+          "cellW": 320,
+          "cellH": 320,
+          "refStandingH": 273,
+          "frameCount": 24,
+          "anchors": [
+            {
+              "index": 0,
+              "row": 0,
+              "col": 0,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 177,
+              "bboxH": 273
+            },
+            {
+              "index": 1,
+              "row": 0,
+              "col": 1,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 179,
+              "bboxH": 273
+            },
+            {
+              "index": 2,
+              "row": 0,
+              "col": 2,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 181,
+              "bboxH": 263
+            },
+            {
+              "index": 3,
+              "row": 0,
+              "col": 3,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 179,
+              "bboxH": 273
+            },
+            {
+              "index": 4,
+              "row": 0,
+              "col": 4,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 177,
+              "bboxH": 280
+            },
+            {
+              "index": 5,
+              "row": 0,
+              "col": 5,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 177,
+              "bboxH": 273
+            },
+            {
+              "index": 6,
+              "row": 1,
+              "col": 0,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 163,
+              "bboxH": 278
+            },
+            {
+              "index": 7,
+              "row": 1,
+              "col": 1,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 156,
+              "bboxH": 278
+            },
+            {
+              "index": 8,
+              "row": 1,
+              "col": 2,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 152,
+              "bboxH": 278
+            },
+            {
+              "index": 9,
+              "row": 1,
+              "col": 3,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 159,
+              "bboxH": 277
+            },
+            {
+              "index": 10,
+              "row": 1,
+              "col": 4,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 159,
+              "bboxH": 278
+            },
+            {
+              "index": 11,
+              "row": 1,
+              "col": 5,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 162,
+              "bboxH": 278
+            },
+            {
+              "index": 12,
+              "row": 2,
+              "col": 0,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 160,
+              "bboxH": 277
+            },
+            {
+              "index": 13,
+              "row": 2,
+              "col": 1,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 166,
+              "bboxH": 277
+            },
+            {
+              "index": 14,
+              "row": 2,
+              "col": 2,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 162,
+              "bboxH": 277
+            },
+            {
+              "index": 15,
+              "row": 2,
+              "col": 3,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 162,
+              "bboxH": 277
+            },
+            {
+              "index": 16,
+              "row": 2,
+              "col": 4,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 253,
+              "bboxH": 238
+            },
+            {
+              "index": 17,
+              "row": 2,
+              "col": 5,
+              "anchorX": 174,
+              "anchorY": 312,
+              "bboxW": 309,
+              "bboxH": 216
+            },
+            {
+              "index": 18,
+              "row": 3,
+              "col": 0,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 239,
+              "bboxH": 236
+            },
+            {
+              "index": 19,
+              "row": 3,
+              "col": 1,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 173,
+              "bboxH": 273
+            },
+            {
+              "index": 20,
+              "row": 3,
+              "col": 2,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 173,
+              "bboxH": 278
+            },
+            {
+              "index": 21,
+              "row": 3,
+              "col": 3,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 194,
+              "bboxH": 256
+            },
+            {
+              "index": 22,
+              "row": 3,
+              "col": 4,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 173,
+              "bboxH": 285
+            },
+            {
+              "index": 23,
+              "row": 3,
+              "col": 5,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 180,
+              "bboxH": 256
+            }
+          ]
+        },
+        "attack_a": {
+          "file": "./assets/characters/ayeong_dobok_attack_a.png",
+          "rows": 4,
+          "cols": 4,
+          "cellW": 360,
+          "cellH": 340,
+          "refStandingH": 255,
+          "frameCount": 16,
+          "anchors": [
+            {
+              "index": 0,
+              "row": 0,
+              "col": 0,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 168,
+              "bboxH": 257
+            },
+            {
+              "index": 1,
+              "row": 0,
+              "col": 1,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 204,
+              "bboxH": 252
+            },
+            {
+              "index": 2,
+              "row": 0,
+              "col": 2,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 215,
+              "bboxH": 256
+            },
+            {
+              "index": 3,
+              "row": 0,
+              "col": 3,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 169,
+              "bboxH": 256
+            },
+            {
+              "index": 4,
+              "row": 1,
+              "col": 0,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 175,
+              "bboxH": 257
+            },
+            {
+              "index": 5,
+              "row": 1,
+              "col": 1,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 246,
+              "bboxH": 241
+            },
+            {
+              "index": 6,
+              "row": 1,
+              "col": 2,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 219,
+              "bboxH": 248
+            },
+            {
+              "index": 7,
+              "row": 1,
+              "col": 3,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 171,
+              "bboxH": 258
+            },
+            {
+              "index": 8,
+              "row": 2,
+              "col": 0,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 180,
+              "bboxH": 227
+            },
+            {
+              "index": 9,
+              "row": 2,
+              "col": 1,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 255,
+              "bboxH": 232
+            },
+            {
+              "index": 10,
+              "row": 2,
+              "col": 2,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 173,
+              "bboxH": 255
+            },
+            {
+              "index": 11,
+              "row": 2,
+              "col": 3,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 175,
+              "bboxH": 255
+            },
+            {
+              "index": 12,
+              "row": 3,
+              "col": 0,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 159,
+              "bboxH": 260
+            },
+            {
+              "index": 13,
+              "row": 3,
+              "col": 1,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 255,
+              "bboxH": 252
+            },
+            {
+              "index": 14,
+              "row": 3,
+              "col": 2,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 201,
+              "bboxH": 250
+            },
+            {
+              "index": 15,
+              "row": 3,
+              "col": 3,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 176,
+              "bboxH": 250
+            }
+          ]
+        },
+        "attack_b": {
+          "file": "./assets/characters/ayeong_dobok_attack_b.png",
+          "rows": 3,
+          "cols": 4,
+          "cellW": 380,
+          "cellH": 340,
+          "refStandingH": 256,
+          "frameCount": 12,
+          "anchors": [
+            {
+              "index": 0,
+              "row": 0,
+              "col": 0,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 230,
+              "bboxH": 202
+            },
+            {
+              "index": 1,
+              "row": 0,
+              "col": 1,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 208,
+              "bboxH": 284
+            },
+            {
+              "index": 2,
+              "row": 0,
+              "col": 2,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 139,
+              "bboxH": 309
+            },
+            {
+              "index": 3,
+              "row": 0,
+              "col": 3,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 167,
+              "bboxH": 251
+            },
+            {
+              "index": 4,
+              "row": 1,
+              "col": 0,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 134,
+              "bboxH": 281
+            },
+            {
+              "index": 5,
+              "row": 1,
+              "col": 1,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 270,
+              "bboxH": 235
+            },
+            {
+              "index": 6,
+              "row": 1,
+              "col": 2,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 227,
+              "bboxH": 300
+            },
+            {
+              "index": 7,
+              "row": 1,
+              "col": 3,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 158,
+              "bboxH": 261
+            },
+            {
+              "index": 8,
+              "row": 2,
+              "col": 0,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 204,
+              "bboxH": 203
+            },
+            {
+              "index": 9,
+              "row": 2,
+              "col": 1,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 294,
+              "bboxH": 229
+            },
+            {
+              "index": 10,
+              "row": 2,
+              "col": 2,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 306,
+              "bboxH": 195
+            },
+            {
+              "index": 11,
+              "row": 2,
+              "col": 3,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 243,
+              "bboxH": 248
+            }
+          ]
+        },
+        "hit_rage": {
+          "file": "./assets/characters/ayeong_dobok_hit_rage.png",
+          "rows": 3,
+          "cols": 4,
+          "cellW": 380,
+          "cellH": 340,
+          "refStandingH": 263,
+          "frameCount": 12,
+          "anchors": [
+            {
+              "index": 0,
+              "row": 0,
+              "col": 0,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 171,
+              "bboxH": 263
+            },
+            {
+              "index": 1,
+              "row": 0,
+              "col": 1,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 159,
+              "bboxH": 245
+            },
+            {
+              "index": 2,
+              "row": 0,
+              "col": 2,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 291,
+              "bboxH": 250
+            },
+            {
+              "index": 3,
+              "row": 0,
+              "col": 3,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 261,
+              "bboxH": 149
+            },
+            {
+              "index": 4,
+              "row": 1,
+              "col": 0,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 273,
+              "bboxH": 184
+            },
+            {
+              "index": 5,
+              "row": 1,
+              "col": 1,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 190,
+              "bboxH": 239
+            },
+            {
+              "index": 6,
+              "row": 1,
+              "col": 2,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 227,
+              "bboxH": 279
+            },
+            {
+              "index": 7,
+              "row": 1,
+              "col": 3,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 198,
+              "bboxH": 264
+            },
+            {
+              "index": 8,
+              "row": 2,
+              "col": 0,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 256,
+              "bboxH": 261
+            },
+            {
+              "index": 9,
+              "row": 2,
+              "col": 1,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 283,
+              "bboxH": 272
+            },
+            {
+              "index": 10,
+              "row": 2,
+              "col": 2,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 272,
+              "bboxH": 268
+            },
+            {
+              "index": 11,
+              "row": 2,
+              "col": 3,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 200,
+              "bboxH": 263
+            }
+          ]
+        }
+      }
+    },
+    "dress": {
+      "portrait": "./assets/characters/ayeong_dress_portrait.png",
+      "cutin": "./assets/characters/ayeong_dress_cutin.png",
+      "sheets": {
+        "move": {
+          "file": "./assets/characters/ayeong_dress_move.png",
+          "rows": 4,
+          "cols": 6,
+          "cellW": 320,
+          "cellH": 320,
+          "refStandingH": 246,
+          "frameCount": 24,
+          "anchors": [
+            {
+              "index": 0,
+              "row": 0,
+              "col": 0,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 176,
+              "bboxH": 247
+            },
+            {
+              "index": 1,
+              "row": 0,
+              "col": 1,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 177,
+              "bboxH": 245
+            },
+            {
+              "index": 2,
+              "row": 0,
+              "col": 2,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 166,
+              "bboxH": 233
+            },
+            {
+              "index": 3,
+              "row": 0,
+              "col": 3,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 177,
+              "bboxH": 249
+            },
+            {
+              "index": 4,
+              "row": 0,
+              "col": 4,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 169,
+              "bboxH": 256
+            },
+            {
+              "index": 5,
+              "row": 0,
+              "col": 5,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 177,
+              "bboxH": 247
+            },
+            {
+              "index": 6,
+              "row": 1,
+              "col": 0,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 160,
+              "bboxH": 250
+            },
+            {
+              "index": 7,
+              "row": 1,
+              "col": 1,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 153,
+              "bboxH": 247
+            },
+            {
+              "index": 8,
+              "row": 1,
+              "col": 2,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 143,
+              "bboxH": 252
+            },
+            {
+              "index": 9,
+              "row": 1,
+              "col": 3,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 169,
+              "bboxH": 247
+            },
+            {
+              "index": 10,
+              "row": 1,
+              "col": 4,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 169,
+              "bboxH": 254
+            },
+            {
+              "index": 11,
+              "row": 1,
+              "col": 5,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 159,
+              "bboxH": 250
+            },
+            {
+              "index": 12,
+              "row": 2,
+              "col": 0,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 173,
+              "bboxH": 246
+            },
+            {
+              "index": 13,
+              "row": 2,
+              "col": 1,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 163,
+              "bboxH": 247
+            },
+            {
+              "index": 14,
+              "row": 2,
+              "col": 2,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 173,
+              "bboxH": 247
+            },
+            {
+              "index": 15,
+              "row": 2,
+              "col": 3,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 174,
+              "bboxH": 247
+            },
+            {
+              "index": 16,
+              "row": 2,
+              "col": 4,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 187,
+              "bboxH": 232
+            },
+            {
+              "index": 17,
+              "row": 2,
+              "col": 5,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 222,
+              "bboxH": 209
+            },
+            {
+              "index": 18,
+              "row": 3,
+              "col": 0,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 209,
+              "bboxH": 236
+            },
+            {
+              "index": 19,
+              "row": 3,
+              "col": 1,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 129,
+              "bboxH": 221
+            },
+            {
+              "index": 20,
+              "row": 3,
+              "col": 2,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 164,
+              "bboxH": 228
+            },
+            {
+              "index": 21,
+              "row": 3,
+              "col": 3,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 187,
+              "bboxH": 235
+            },
+            {
+              "index": 22,
+              "row": 3,
+              "col": 4,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 150,
+              "bboxH": 260
+            },
+            {
+              "index": 23,
+              "row": 3,
+              "col": 5,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 188,
+              "bboxH": 226
+            }
+          ]
+        },
+        "attack_a": {
+          "file": "./assets/characters/ayeong_dress_attack_a.png",
+          "rows": 4,
+          "cols": 4,
+          "cellW": 360,
+          "cellH": 340,
+          "refStandingH": 271,
+          "frameCount": 16,
+          "anchors": [
+            {
+              "index": 0,
+              "row": 0,
+              "col": 0,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 196,
+              "bboxH": 276
+            },
+            {
+              "index": 1,
+              "row": 0,
+              "col": 1,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 235,
+              "bboxH": 272
+            },
+            {
+              "index": 2,
+              "row": 0,
+              "col": 2,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 236,
+              "bboxH": 276
+            },
+            {
+              "index": 3,
+              "row": 0,
+              "col": 3,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 195,
+              "bboxH": 276
+            },
+            {
+              "index": 4,
+              "row": 1,
+              "col": 0,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 200,
+              "bboxH": 273
+            },
+            {
+              "index": 5,
+              "row": 1,
+              "col": 1,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 266,
+              "bboxH": 265
+            },
+            {
+              "index": 6,
+              "row": 1,
+              "col": 2,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 255,
+              "bboxH": 272
+            },
+            {
+              "index": 7,
+              "row": 1,
+              "col": 3,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 195,
+              "bboxH": 277
+            },
+            {
+              "index": 8,
+              "row": 2,
+              "col": 0,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 200,
+              "bboxH": 240
+            },
+            {
+              "index": 9,
+              "row": 2,
+              "col": 1,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 272,
+              "bboxH": 247
+            },
+            {
+              "index": 10,
+              "row": 2,
+              "col": 2,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 196,
+              "bboxH": 267
+            },
+            {
+              "index": 11,
+              "row": 2,
+              "col": 3,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 196,
+              "bboxH": 268
+            },
+            {
+              "index": 12,
+              "row": 3,
+              "col": 0,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 180,
+              "bboxH": 271
+            },
+            {
+              "index": 13,
+              "row": 3,
+              "col": 1,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 282,
+              "bboxH": 265
+            },
+            {
+              "index": 14,
+              "row": 3,
+              "col": 2,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 210,
+              "bboxH": 262
+            },
+            {
+              "index": 15,
+              "row": 3,
+              "col": 3,
+              "anchorX": 180,
+              "anchorY": 332,
+              "bboxW": 185,
+              "bboxH": 258
+            }
+          ]
+        },
+        "attack_b": {
+          "file": "./assets/characters/ayeong_dress_attack_b.png",
+          "rows": 3,
+          "cols": 4,
+          "cellW": 380,
+          "cellH": 340,
+          "refStandingH": 240,
+          "frameCount": 12,
+          "anchors": [
+            {
+              "index": 0,
+              "row": 0,
+              "col": 0,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 184,
+              "bboxH": 198
+            },
+            {
+              "index": 1,
+              "row": 0,
+              "col": 1,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 198,
+              "bboxH": 278
+            },
+            {
+              "index": 2,
+              "row": 0,
+              "col": 2,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 132,
+              "bboxH": 293
+            },
+            {
+              "index": 3,
+              "row": 0,
+              "col": 3,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 174,
+              "bboxH": 227
+            },
+            {
+              "index": 4,
+              "row": 1,
+              "col": 0,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 154,
+              "bboxH": 262
+            },
+            {
+              "index": 5,
+              "row": 1,
+              "col": 1,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 275,
+              "bboxH": 202
+            },
+            {
+              "index": 6,
+              "row": 1,
+              "col": 2,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 224,
+              "bboxH": 268
+            },
+            {
+              "index": 7,
+              "row": 1,
+              "col": 3,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 186,
+              "bboxH": 252
+            },
+            {
+              "index": 8,
+              "row": 2,
+              "col": 0,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 209,
+              "bboxH": 199
+            },
+            {
+              "index": 9,
+              "row": 2,
+              "col": 1,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 272,
+              "bboxH": 184
+            },
+            {
+              "index": 10,
+              "row": 2,
+              "col": 2,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 298,
+              "bboxH": 184
+            },
+            {
+              "index": 11,
+              "row": 2,
+              "col": 3,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 196,
+              "bboxH": 263
+            }
+          ]
+        },
+        "hit_rage": {
+          "file": "./assets/characters/ayeong_dress_hit_rage.png",
+          "rows": 3,
+          "cols": 4,
+          "cellW": 380,
+          "cellH": 340,
+          "refStandingH": 270,
+          "frameCount": 12,
+          "anchors": [
+            {
+              "index": 0,
+              "row": 0,
+              "col": 0,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 179,
+              "bboxH": 268
+            },
+            {
+              "index": 1,
+              "row": 0,
+              "col": 1,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 161,
+              "bboxH": 250
+            },
+            {
+              "index": 2,
+              "row": 0,
+              "col": 2,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 290,
+              "bboxH": 253
+            },
+            {
+              "index": 3,
+              "row": 0,
+              "col": 3,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 260,
+              "bboxH": 157
+            },
+            {
+              "index": 4,
+              "row": 1,
+              "col": 0,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 266,
+              "bboxH": 182
+            },
+            {
+              "index": 5,
+              "row": 1,
+              "col": 1,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 185,
+              "bboxH": 241
+            },
+            {
+              "index": 6,
+              "row": 1,
+              "col": 2,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 244,
+              "bboxH": 278
+            },
+            {
+              "index": 7,
+              "row": 1,
+              "col": 3,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 195,
+              "bboxH": 260
+            },
+            {
+              "index": 8,
+              "row": 2,
+              "col": 0,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 256,
+              "bboxH": 263
+            },
+            {
+              "index": 9,
+              "row": 2,
+              "col": 1,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 280,
+              "bboxH": 274
+            },
+            {
+              "index": 10,
+              "row": 2,
+              "col": 2,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 270,
+              "bboxH": 270
+            },
+            {
+              "index": 11,
+              "row": 2,
+              "col": 3,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 183,
+              "bboxH": 282
+            }
+          ]
+        }
+      }
+    },
+    "bikini": {
+      "portrait": "./assets/characters/ayeong_bikini_portrait.png",
+      "cutin": "./assets/characters/ayeong_bikini_cutin.png",
+      "sheets": {
+        "move": {
+          "file": "./assets/characters/ayeong_bikini_move.png",
+          "rows": 4,
+          "cols": 6,
+          "cellW": 320,
+          "cellH": 320,
+          "refStandingH": 248,
+          "frameCount": 24,
+          "anchors": [
+            {
+              "index": 0,
+              "row": 0,
+              "col": 0,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 176,
+              "bboxH": 250
+            },
+            {
+              "index": 1,
+              "row": 0,
+              "col": 1,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 179,
+              "bboxH": 245
+            },
+            {
+              "index": 2,
+              "row": 0,
+              "col": 2,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 166,
+              "bboxH": 233
+            },
+            {
+              "index": 3,
+              "row": 0,
+              "col": 3,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 176,
+              "bboxH": 252
+            },
+            {
+              "index": 4,
+              "row": 0,
+              "col": 4,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 170,
+              "bboxH": 257
+            },
+            {
+              "index": 5,
+              "row": 0,
+              "col": 5,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 177,
+              "bboxH": 250
+            },
+            {
+              "index": 6,
+              "row": 1,
+              "col": 0,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 159,
+              "bboxH": 252
+            },
+            {
+              "index": 7,
+              "row": 1,
+              "col": 1,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 152,
+              "bboxH": 249
+            },
+            {
+              "index": 8,
+              "row": 1,
+              "col": 2,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 146,
+              "bboxH": 254
+            },
+            {
+              "index": 9,
+              "row": 1,
+              "col": 3,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 169,
+              "bboxH": 247
+            },
+            {
+              "index": 10,
+              "row": 1,
+              "col": 4,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 169,
+              "bboxH": 253
+            },
+            {
+              "index": 11,
+              "row": 1,
+              "col": 5,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 164,
+              "bboxH": 252
+            },
+            {
+              "index": 12,
+              "row": 2,
+              "col": 0,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 173,
+              "bboxH": 247
+            },
+            {
+              "index": 13,
+              "row": 2,
+              "col": 1,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 155,
+              "bboxH": 247
+            },
+            {
+              "index": 14,
+              "row": 2,
+              "col": 2,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 173,
+              "bboxH": 247
+            },
+            {
+              "index": 15,
+              "row": 2,
+              "col": 3,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 170,
+              "bboxH": 249
+            },
+            {
+              "index": 16,
+              "row": 2,
+              "col": 4,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 187,
+              "bboxH": 235
+            },
+            {
+              "index": 17,
+              "row": 2,
+              "col": 5,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 226,
+              "bboxH": 209
+            },
+            {
+              "index": 18,
+              "row": 3,
+              "col": 0,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 205,
+              "bboxH": 236
+            },
+            {
+              "index": 19,
+              "row": 3,
+              "col": 1,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 131,
+              "bboxH": 219
+            },
+            {
+              "index": 20,
+              "row": 3,
+              "col": 2,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 166,
+              "bboxH": 226
+            },
+            {
+              "index": 21,
+              "row": 3,
+              "col": 3,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 187,
+              "bboxH": 235
+            },
+            {
+              "index": 22,
+              "row": 3,
+              "col": 4,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 152,
+              "bboxH": 259
+            },
+            {
+              "index": 23,
+              "row": 3,
+              "col": 5,
+              "anchorX": 160,
+              "anchorY": 312,
+              "bboxW": 188,
+              "bboxH": 228
+            }
+          ]
+        },
+        "attack_b": {
+          "file": "./assets/characters/ayeong_bikini_attack_b.png",
+          "rows": 3,
+          "cols": 4,
+          "cellW": 380,
+          "cellH": 340,
+          "refStandingH": 241,
+          "frameCount": 12,
+          "anchors": [
+            {
+              "index": 0,
+              "row": 0,
+              "col": 0,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 179,
+              "bboxH": 200
+            },
+            {
+              "index": 1,
+              "row": 0,
+              "col": 1,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 195,
+              "bboxH": 281
+            },
+            {
+              "index": 2,
+              "row": 0,
+              "col": 2,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 114,
+              "bboxH": 296
+            },
+            {
+              "index": 3,
+              "row": 0,
+              "col": 3,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 166,
+              "bboxH": 229
+            },
+            {
+              "index": 4,
+              "row": 1,
+              "col": 0,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 138,
+              "bboxH": 263
+            },
+            {
+              "index": 5,
+              "row": 1,
+              "col": 1,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 267,
+              "bboxH": 203
+            },
+            {
+              "index": 6,
+              "row": 1,
+              "col": 2,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 218,
+              "bboxH": 267
+            },
+            {
+              "index": 7,
+              "row": 1,
+              "col": 3,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 171,
+              "bboxH": 252
+            },
+            {
+              "index": 8,
+              "row": 2,
+              "col": 0,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 210,
+              "bboxH": 192
+            },
+            {
+              "index": 9,
+              "row": 2,
+              "col": 1,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 258,
+              "bboxH": 178
+            },
+            {
+              "index": 10,
+              "row": 2,
+              "col": 2,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 284,
+              "bboxH": 178
+            },
+            {
+              "index": 11,
+              "row": 2,
+              "col": 3,
+              "anchorX": 190,
+              "anchorY": 332,
+              "bboxW": 186,
+              "bboxH": 252
+            }
+          ]
+        }
+      },
+      "stateOverrides": {
+        "ATK_LP": {
+          "sheet": "attack_b",
+          "frames": [
+            0,
+            1,
+            3,
+            3
+          ],
+          "durationsMs": [
+            45,
+            50,
+            55,
+            85
+          ],
+          "loop": false,
+          "cancelWindow": {
+            "startFrame": 1,
+            "endFrame": 3
+          },
+          "hitstopMs": 40
+        },
+        "ATK_RP": {
+          "sheet": "attack_b",
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durationsMs": [
+            55,
+            60,
+            75,
+            105
+          ],
+          "loop": false,
+          "cancelWindow": {
+            "startFrame": 2,
+            "endFrame": 3
+          },
+          "afterimage": true,
+          "hitstopMs": 75
+        },
+        "ATK_LK": {
+          "sheet": "attack_b",
+          "frames": [
+            8,
+            9,
+            8,
+            3
+          ],
+          "durationsMs": [
+            55,
+            65,
+            65,
+            95
+          ],
+          "loop": false,
+          "cancelWindow": {
+            "startFrame": 1,
+            "endFrame": 3
+          },
+          "hitstopMs": 40
+        },
+        "ATK_RK": {
+          "sheet": "attack_b",
+          "frames": [
+            4,
+            5,
+            6,
+            7
+          ],
+          "durationsMs": [
+            65,
+            65,
+            75,
+            115
+          ],
+          "loop": false,
+          "cancelWindow": {
+            "startFrame": 2,
+            "endFrame": 3
+          },
+          "afterimage": true,
+          "hitstopMs": 75
+        },
+        "HIT_STUN": {
+          "sheet": "move",
+          "frames": [
+            22,
+            19
+          ],
+          "durationsMs": [
+            90,
+            125
+          ],
+          "loop": false,
+          "hitShake": true
+        },
+        "LAUNCHED": {
+          "sheet": "move",
+          "frames": [
+            19,
+            20
+          ],
+          "durationsMs": [
+            110,
+            130
+          ],
+          "loop": false,
+          "airborneTilt": true
+        },
+        "KNOCKDOWN": {
+          "sheet": "move",
+          "frames": [
+            20
+          ],
+          "durationsMs": [
+            240
+          ],
+          "loop": true,
+          "knockdownLay": true
+        },
+        "WAKEUP": {
+          "sheet": "move",
+          "frames": [
+            21,
+            0
+          ],
+          "durationsMs": [
+            100,
+            110
+          ],
+          "loop": false
+        },
+        "WAKEUP_KICK": {
+          "sheet": "attack_b",
+          "frames": [
+            4,
+            6
+          ],
+          "durationsMs": [
+            80,
+            155
+          ],
+          "loop": false,
+          "afterimage": true,
+          "hitstopMs": 75
+        },
+        "RAGE_ARTS": {
+          "sheet": "attack_b",
+          "frames": [
+            0,
+            10,
+            5,
+            1,
+            3
+          ],
+          "durationsMs": [
+            105,
+            95,
+            95,
+            145,
+            195
+          ],
+          "loop": false,
+          "afterimage": true,
+          "hitstopMs": 120,
+          "dustOnStart": true
+        },
+        "VICTORY": {
+          "sheet": "move",
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durationsMs": [
+            110,
+            105,
+            110,
+            110,
+            105,
+            110
+          ],
+          "loop": true
+        }
+      }
+    }
+  },
+  "states": {
+    "IDLE": {
+      "sheet": "move",
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "durationsMs": [
+        95,
+        90,
+        95,
+        95,
+        90,
+        95
+      ],
+      "loop": true
+    },
+    "WALK_F": {
+      "sheet": "move",
+      "frames": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "durationsMs": [
+        78,
+        74,
+        78,
+        78,
+        74,
+        78
+      ],
+      "loop": true,
+      "dustInterval": 18
+    },
+    "WALK_B": {
+      "sheet": "move",
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "durationsMs": [
+        86,
+        82,
+        86,
+        82
+      ],
+      "loop": true
+    },
+    "DASH": {
+      "sheet": "move",
+      "frames": [
+        16,
+        17,
+        18
+      ],
+      "durationsMs": [
+        55,
+        85,
+        70
+      ],
+      "loop": false,
+      "afterimage": true,
+      "dustOnStart": true
+    },
+    "BACKDASH": {
+      "sheet": "move",
+      "frames": [
+        19,
+        20
+      ],
+      "durationsMs": [
+        85,
+        95
+      ],
+      "loop": false,
+      "afterimage": true,
+      "dustOnStart": true
+    },
+    "CROUCH": {
+      "sheet": "move",
+      "frames": [
+        21
+      ],
+      "durationsMs": [
+        120
+      ],
+      "loop": true
+    },
+    "GUARD_STAND": {
+      "sheet": "move",
+      "frames": [
+        22
+      ],
+      "durationsMs": [
+        100
+      ],
+      "loop": false,
+      "guardShake": true
+    },
+    "GUARD_CROUCH": {
+      "sheet": "move",
+      "frames": [
+        23
+      ],
+      "durationsMs": [
+        100
+      ],
+      "loop": false,
+      "guardShake": true
+    },
+    "ATK_LP": {
+      "sheet": "attack_a",
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "durationsMs": [
+        50,
+        45,
+        65,
+        90
+      ],
+      "loop": false,
+      "cancelWindow": {
+        "startFrame": 2,
+        "endFrame": 3
+      },
+      "hitstopMs": 40
+    },
+    "ATK_RP": {
+      "sheet": "attack_a",
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "durationsMs": [
+        65,
+        55,
+        80,
+        110
+      ],
+      "loop": false,
+      "cancelWindow": {
+        "startFrame": 2,
+        "endFrame": 3
+      },
+      "afterimage": true,
+      "hitstopMs": 75
+    },
+    "ATK_LK": {
+      "sheet": "attack_a",
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "durationsMs": [
+        60,
+        65,
+        70,
+        105
+      ],
+      "loop": false,
+      "cancelWindow": {
+        "startFrame": 1,
+        "endFrame": 3
+      },
+      "hitstopMs": 40
+    },
+    "ATK_RK": {
+      "sheet": "attack_a",
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "durationsMs": [
+        70,
+        65,
+        80,
+        120
+      ],
+      "loop": false,
+      "cancelWindow": {
+        "startFrame": 2,
+        "endFrame": 3
+      },
+      "afterimage": true,
+      "hitstopMs": 75
+    },
+    "SP_UPPER": {
+      "sheet": "attack_b",
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "durationsMs": [
+        75,
+        65,
+        95,
+        135
+      ],
+      "loop": false,
+      "cancelWindow": {
+        "startFrame": 2,
+        "endFrame": 3
+      },
+      "afterimage": true,
+      "hitstopMs": 75,
+      "dustOnStart": true
+    },
+    "SP_BOUND": {
+      "sheet": "attack_b",
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "durationsMs": [
+        70,
+        65,
+        85,
+        130
+      ],
+      "loop": false,
+      "cancelWindow": {
+        "startFrame": 2,
+        "endFrame": 3
+      },
+      "afterimage": true,
+      "hitstopMs": 75
+    },
+    "SP_SWEEP": {
+      "sheet": "attack_b",
+      "frames": [
+        8,
+        9
+      ],
+      "durationsMs": [
+        95,
+        165
+      ],
+      "loop": false,
+      "cancelWindow": {
+        "startFrame": 1,
+        "endFrame": 1
+      },
+      "afterimage": true,
+      "hitstopMs": 75,
+      "dustOnStart": true
+    },
+    "SP_DASH_KICK": {
+      "sheet": "attack_b",
+      "frames": [
+        10,
+        11
+      ],
+      "durationsMs": [
+        130,
+        160
+      ],
+      "loop": false,
+      "cancelWindow": {
+        "startFrame": 1,
+        "endFrame": 1
+      },
+      "afterimage": true,
+      "hitstopMs": 75,
+      "dustOnStart": true
+    },
+    "HIT_STUN": {
+      "sheet": "hit_rage",
+      "frames": [
+        0,
+        1
+      ],
+      "durationsMs": [
+        90,
+        130
+      ],
+      "loop": false,
+      "hitShake": true
+    },
+    "LAUNCHED": {
+      "sheet": "hit_rage",
+      "frames": [
+        2,
+        3
+      ],
+      "durationsMs": [
+        110,
+        130
+      ],
+      "loop": false
+    },
+    "KNOCKDOWN": {
+      "sheet": "hit_rage",
+      "frames": [
+        4
+      ],
+      "durationsMs": [
+        240
+      ],
+      "loop": true
+    },
+    "WAKEUP": {
+      "sheet": "hit_rage",
+      "frames": [
+        5,
+        6
+      ],
+      "durationsMs": [
+        100,
+        110
+      ],
+      "loop": false
+    },
+    "WAKEUP_KICK": {
+      "sheet": "hit_rage",
+      "frames": [
+        5,
+        6
+      ],
+      "durationsMs": [
+        85,
+        165
+      ],
+      "loop": false,
+      "afterimage": true,
+      "hitstopMs": 75
+    },
+    "RAGE_ARTS": {
+      "sheet": "hit_rage",
+      "frames": [
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "durationsMs": [
+        110,
+        95,
+        95,
+        145,
+        195
+      ],
+      "loop": false,
+      "afterimage": true,
+      "hitstopMs": 120,
+      "dustOnStart": true
+    },
+    "VICTORY": {
+      "sheet": "hit_rage",
+      "frames": [
+        11
+      ],
+      "durationsMs": [
+        200
+      ],
+      "loop": true
+    }
+  }
+}

@@ -23,13 +23,10 @@
       "cyber": "./assets/characters/taemin_cyber_portrait.png"
     }
   },
+  "animMeta": {
+    "ayeong": "./assets/characters/ayeong_anim_meta.json"
+  },
   "sheets": {
-    "ayeong": {
-      "default": "./assets/characters/ayeong_default_sheet.png",
-      "dobok": "./assets/characters/ayeong_dobok_sheet.png",
-      "dress": "./assets/characters/ayeong_dress_sheet.png",
-      "bikini": "./assets/characters/ayeong_bikini_sheet.png"
-    },
     "taemin": {
       "default": "./assets/characters/taemin_default_sheet.png",
       "dobok": "./assets/characters/taemin_dobok_sheet.png",
@@ -39,6 +36,9 @@
   },
   "cutins": {
     "ayeong": {
+      "default": "./assets/characters/ayeong_default_cutin.png",
+      "dobok": "./assets/characters/ayeong_dobok_cutin.png",
+      "dress": "./assets/characters/ayeong_dress_cutin.png",
       "bikini": "./assets/characters/ayeong_bikini_cutin.png"
     }
   },

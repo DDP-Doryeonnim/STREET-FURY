@@ -340,6 +340,9 @@
       this.assets.loadManifest().then((manifest) => {
         this.audio.setManifestAudio(manifest.audio);
       });
+      if (this.assets.multiAnimator) {
+        this.assets.multiAnimator.preloadOutfit('ayeong', 'default');
+      }
 
       this.lastTimestamp = performance.now();
       requestAnimationFrame((ts) => this._loop(ts));
@@ -672,11 +675,23 @@
       this.dom.p2CharMeta.textContent = c2.archetype;
       this.dom.p2PaletteName.textContent = pal2.name;
 
-      // 선택 의상 고해상도 스프라이트·초상화·컷인 즉시 프리로드
-      [this.selection.p1, this.selection.p2].forEach((sel) => {
+      // 선택 의상 고해상도 스프라이트·초상화·컷인 즉시 프리로드 (64프레임 멀티시트 포함)
+      [this.selection.p1, this.selection.p2].forEach((sel, idx) => {
         this.assets.requestSheet(sel.charId, sel.costumeId);
         this.assets.requestPortrait(sel.charId, sel.costumeId);
         this.assets.requestCutin(sel.charId, sel.costumeId);
+        if (this.assets.multiAnimator && this.assets.multiAnimator.hasChar(sel.charId)) {
+          this.assets.multiAnimator.preloadOutfit(sel.charId, sel.costumeId);
+        }
+        // 선택된 캐릭터 카드 초상화를 의상별 초상화로 실시간 반영
+        const slotKey = idx === 0 ? 'p1' : 'p2';
+        const cardImg = document.querySelector(`[data-${slotKey}-char="${sel.charId}"] img`);
+        if (cardImg) {
+          const nextPortUrl = this.assets.getPortraitUrl(sel.charId, sel.costumeId);
+          if (nextPortUrl && cardImg.getAttribute('src') !== nextPortUrl) {
+            cardImg.setAttribute('src', nextPortUrl);
+          }
+        }
       });
 
       // P1 기술표 및 자동 콤보 3슬롯 표기
@@ -941,6 +956,13 @@
       this.fighters[0].update(p1Input, this.fighters[1], allowControl, callbacks);
       this.fighters[1].update(p2Input, this.fighters[0], allowControl, callbacks);
 
+      // 보행 시 발밑 미세 먼지 파티클 연출
+      this.fighters.forEach((f) => {
+        if ((f.state === 'walk_f' || f.state === 'walk_b') && f.stateFrame > 0 && f.stateFrame % 18 === 0) {
+          this.particles.spawnDust(f.x, SF.CONFIG.GROUND_Y, 3);
+        }
+      });
+
       // 푸시박스 충돌 분리 (겹침 방지)
       this._resolvePushboxes();
 
@@ -1059,9 +1081,12 @@
         return;
       }
 
-      // 히트 적중 연출 (50ms 기본 히트스톱, 강타/카운터/레이지 추가)
+      // 히트 적중 연출 (아영 64프레임 가변 히트스톱: 약공 40ms / 강공·특수기 75ms / 필살기 120ms)
       const isHeavy = Boolean(move.heavy || move.launchVy || move.bound || move.wallSplat || outcome.counter);
-      this.hitstopFrames = move.hitstop || (move.cutin ? SF.CONFIG.HITSTOP_RAGE : (isHeavy ? SF.CONFIG.HITSTOP_HEAVY : SF.CONFIG.HITSTOP_NORMAL));
+      const customHitstop = (this.assets.multiAnimator && this.assets.multiAnimator.hasChar(attacker.charId))
+        ? this.assets.multiAnimator.getHitstopFrames(attacker.charId, move, isHeavy)
+        : null;
+      this.hitstopFrames = customHitstop || move.hitstop || (move.cutin ? SF.CONFIG.HITSTOP_RAGE : (isHeavy ? SF.CONFIG.HITSTOP_HEAVY : SF.CONFIG.HITSTOP_NORMAL));
       this.shakeMag = Math.max(this.shakeMag, move.shake || (isHeavy ? 11 : 5));
       if (isHeavy) {
         this.camTargetZoom = Math.max(this.camTargetZoom, 1.15);

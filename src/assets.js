@@ -34,12 +34,6 @@
       }
     },
     sheets: {
-      ayeong: {
-        default: './assets/characters/ayeong_default_sheet.png',
-        dobok:   './assets/characters/ayeong_dobok_sheet.png',
-        dress:   './assets/characters/ayeong_dress_sheet.png',
-        bikini:  './assets/characters/ayeong_bikini_sheet.png'
-      },
       taemin: {
         default: './assets/characters/taemin_default_sheet.png',
         dobok:   './assets/characters/taemin_dobok_sheet.png',
@@ -49,7 +43,10 @@
     },
     cutins: {
       ayeong: {
-        bikini: './assets/characters/ayeong_bikini_cutin.png'
+        default: './assets/characters/ayeong_default_cutin.png',
+        dobok:   './assets/characters/ayeong_dobok_cutin.png',
+        dress:   './assets/characters/ayeong_dress_cutin.png',
+        bikini:  './assets/characters/ayeong_bikini_cutin.png'
       }
     },
     stages: {
@@ -225,6 +222,7 @@
       this.loadedImages = new Map();
       this.loadingPromises = new Map();
       this.manifestLoaded = false;
+      this.multiAnimator = SF.MultiSheetAnimator ? new SF.MultiSheetAnimator(this) : null;
     }
 
     _cloneNested(obj) {
@@ -356,9 +354,17 @@
           promises.push(this.ensureImage(key, url));
         }
       });
+      if (this.multiAnimator) {
+        if (this.multiAnimator.hasChar(p1.charId)) {
+          promises.push(this.multiAnimator.preloadOutfit(p1.charId, c1));
+        }
+        if (this.multiAnimator.hasChar(p2.charId)) {
+          promises.push(this.multiAnimator.preloadOutfit(p2.charId, c2));
+        }
+      }
       await Promise.all(promises);
       Array.from(this.loadedImages.keys()).forEach((k) => {
-        if (!needed.has(k) && !k.startsWith('portrait:')) {
+        if (!needed.has(k) && !k.startsWith('portrait:') && !k.startsWith(`msheet:${p1.charId}:${c1}:`) && !k.startsWith(`msheet:${p2.charId}:${c2}:`)) {
           this.loadedImages.delete(k);
         }
       });
@@ -935,8 +941,13 @@
       ctx.restore();
     }
 
-    /** 인게임 캐릭터 60fps 렌더링 (고화질 10동작 시트 우선, 미생성 캐릭터는 리깅 폴백) */
+    /** 인게임 캐릭터 60fps 렌더링 (64프레임 4분할 멀티시트 최우선 → 10동작 시트 → 리깅 폴백) */
     renderFighter(ctx, fighter, timeSec, isHitstop) {
+      if (this.assets && this.assets.multiAnimator && this.assets.multiAnimator.hasChar(fighter.charId)) {
+        this.assets.multiAnimator.renderFighter(ctx, fighter, timeSec, isHitstop);
+        return;
+      }
+
       const sheetImg = this.assets ? this.assets.requestSheet(fighter.charId, fighter.costumeId) : null;
       if (sheetImg && sheetImg.width >= SHEET_SPEC.FRAMES * 100) {
         this._renderSpriteSheetFighter(ctx, fighter, sheetImg, timeSec, isHitstop);
@@ -1000,8 +1011,15 @@
       }
     }
 
-    /** 선택 화면 / 타이틀 / VS / 결과 화면용 고화질 캐릭터 프리뷰 (10동작 시트 우선) */
+    /** 선택 화면 / 타이틀 / VS / 결과 화면용 고화질 캐릭터 프리뷰 (64프레임 멀티시트 최우선 → 10동작 시트) */
     renderPreviewCharacter(ctx, x, y, scale, facing, charId, costumeId, colorIndex, timeSec, poseName) {
+      if (this.assets && this.assets.multiAnimator && this.assets.multiAnimator.hasChar(charId)) {
+        if (this.assets.multiAnimator.renderPreview(ctx, x, y, scale, facing, charId, costumeId, colorIndex, timeSec, poseName)) {
+          return;
+        }
+        return;
+      }
+
       const sheetImg = this.assets ? this.assets.requestSheet(charId, costumeId) : null;
       if (sheetImg && sheetImg.width >= SHEET_SPEC.FRAMES * 100) {
         const poseToFrame = {
